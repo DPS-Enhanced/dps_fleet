@@ -23,6 +23,9 @@ server_scripts { '@oxmysql/lib/MySQL.lua', 'server.lua' }
 ui_page 'html/index.html'
 files {
     'html/index.html', 'html/style.css', 'html/dps-look.css', 'html/app.js', 'html/dps-logo.svg',
+    -- The fonts of the DPS Look and the icon font. They ship here so nothing is loaded from the
+    -- internet. Font Awesome Free is under its own licence: see html/fa/LICENSE.txt.
+    'html/fonts/*', 'html/fa/css/all.min.css', 'html/fa/webfonts/fa-solid-900.woff2',
     -- Vehicle photos, one per model: html/vehicles/<model>.webp. They are not in the repository.
     -- Each server brings its own. See "Vehicle photos" in the README.
     'html/vehicles/*.webp',

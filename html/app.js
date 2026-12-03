@@ -102,7 +102,7 @@
     S.rows = []; S.sel = -1;
     let h = '';
     for (const s of sections) {
-      h += `<section class="sec"><h3><span><b>${esc(s.a)}</b>${s.b ? ' <i>—</i> ' + esc(s.b) : ''}</span><em>${s.count}</em></h3>`;
+      h += `<section class="sec"><h3><span><b>${esc(s.a)}</b>${s.b ? ' <i>·</i> ' + esc(s.b) : ''}</span><em>${s.count}</em></h3>`;
       for (const m of s.models) { const v = S.byModel[m]; if (v) h += rowHtml(v, S.rows.push(v) - 1); }
       h += '</section>';
     }
@@ -514,4 +514,37 @@
       app.hidden = true;
     }
   });
+
+  // DPS Enhanced: in a browser only, never in game, "#show" on the address opens the panel
+  // with a few made-up vehicles, so a browser with no window can take a picture of it. The
+  // game's answers are stood in for here. "#show=open" also opens the first card.
+  if (typeof GetParentResourceName !== 'function' && /^#show/.test(location.hash)) {
+    document.body.style.background = 'linear-gradient(180deg, #5d7fa8 0%, #c4a68c 58%, #46454b 60%, #2f2f35 100%)';
+    const cars = [
+      { model: 'police', name: 'Police Cruiser', brand: 'Vapid', category: 'emergency', type: 'automobile', dept: 'police', kind: 'Cruiser', pack: 'vanilla' },
+      { model: 'police2', name: 'Police Buffalo', brand: 'Bravado', category: 'emergency', type: 'automobile', dept: 'police', kind: 'Cruiser', pack: 'vanilla' },
+      { model: 'ambulance', name: 'Ambulance', brand: 'Brute', category: 'emergency', type: 'automobile', dept: 'ems', kind: 'Ambulance', pack: 'vanilla' },
+      { model: 'adder', name: 'Adder', brand: 'Truffade', category: 'super', type: 'automobile', price: 86065, pack: 'vanilla' },
+      { model: 'sultanrs', name: 'Sultan RS', brand: 'Karin', category: 'sports', type: 'automobile', price: 41200, pack: 'vanilla' },
+      { model: 'bati', name: 'Bati 801', brand: 'Pegassi', category: 'motorcycles', type: 'bike', price: 9800, pack: 'vanilla' },
+      { model: 'nopicture_example', name: 'A car with no picture and a name too long for its card', brand: 'Example', category: 'sports', type: 'automobile', pack: 'vanilla' },
+    ];
+    const answers = {
+      sections: {
+        sections: [
+          { a: 'Emergency', b: 'Los Santos Police Department', count: 2, models: ['police', 'police2'] },
+          { a: 'Emergency', b: 'EMS', count: 1, models: ['ambulance'] },
+          { a: 'Street', b: 'Sports and super', count: 4, models: ['adder', 'sultanrs', 'bati', 'nopicture_example'] },
+        ],
+      },
+      info: { ok: true, info: { speed: 232, seats: 4, cls: 'Emergency', dims: { l: 5.2, w: 2.1, h: 1.6 } }, handling: null, favorite: false },
+    };
+    window.fetch = (url) => Promise.resolve({ json: () => Promise.resolve(answers[String(url).split('/').pop()] || { ok: false }) });
+    window.postMessage({
+      action: 'open', vehicles: cars, total: 901, recent: [], favorites: ['sultanrs'],
+      deptNames: { police: 'Los Santos Police Department', ems: 'Emergency Medical Services' }, deptCodes: { police: 'LSPD', ems: 'EMS' },
+      categoryLabels: { super: 'Super', sports: 'Sports', motorcycles: 'Motorcycles' },
+    }, '*');
+    if (location.hash === '#show=open') setTimeout(() => select(0, true), 600);
+  }
 })();
