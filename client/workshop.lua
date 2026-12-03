@@ -759,11 +759,20 @@ local function sheetCustomLiveries(veh)
     return options
 end
 
+---Whether a yes-or-no answer from the game means yes. The game answers some of these with true
+---and some with the number 1, and 1 is not equal to true. A switch that only looked for true
+---read as off for good, so it could be turned on and never off.
+---@param answer any
+---@return boolean
+local function isOn(answer)
+    return answer == true or answer == 1
+end
+
 local function sheetExtras(veh)
     local options = {}
     for i = 0, 20 do
         if DoesExtraExist(veh, i) then
-            options[#options + 1] = { key = 'extra:' .. i, label = 'Extra ' .. i, kind = 'toggle', value = IsVehicleExtraTurnedOn(veh, i) == true }
+            options[#options + 1] = { key = 'extra:' .. i, label = 'Extra ' .. i, kind = 'toggle', value = isOn(IsVehicleExtraTurnedOn(veh, i)) }
         end
     end
     return options
@@ -775,7 +784,7 @@ local function sheetPerformance(veh)
     for _, slot in ipairs(Workshop.PERF_SLOTS) do
         local id, label = slot[1], slot[2]
         if slot.toggle then
-            options[#options + 1] = { key = 'slot:' .. id, label = label, kind = 'toggle', value = IsToggleModOn(veh, id) == true }
+            options[#options + 1] = { key = 'slot:' .. id, label = label, kind = 'toggle', value = isOn(IsToggleModOn(veh, id)) }
         else
             local num = GetNumVehicleMods(veh, id)
             if num and num > 0 then
@@ -807,7 +816,7 @@ local function sheetWheels(veh)
     if num and num > 0 then
         options[#options + 1] = { key = 'wheel', label = 'Wheel style', kind = 'stepper', value = GetVehicleMod(veh, 23), min = -1, max = num - 1 }
     end
-    options[#options + 1] = { key = 'custom', label = 'Custom (Benny\'s) wheels', kind = 'toggle', value = GetVehicleModVariation(veh, 23) == true }
+    options[#options + 1] = { key = 'custom', label = 'Custom (Benny\'s) wheels', kind = 'toggle', value = isOn(GetVehicleModVariation(veh, 23)) }
     return options
 end
 
@@ -818,7 +827,7 @@ end
 local function sheetNeon(veh)
     local options = {}
     for _, side in ipairs(NEON_SIDES) do
-        options[#options + 1] = { key = side.key, label = side.label, kind = 'toggle', value = IsVehicleNeonLightEnabled(veh, side.index) == true }
+        options[#options + 1] = { key = side.key, label = side.label, kind = 'toggle', value = isOn(IsVehicleNeonLightEnabled(veh, side.index)) }
     end
     local r, g, b = GetVehicleNeonLightsColour(veh)
     local choices = {}
@@ -861,7 +870,7 @@ local function sheetWindows(veh)
             key = 'smash:' .. w.index,
             label = ('Smash %s window'):format(w.label),
             kind = 'action',
-            value = IsVehicleWindowIntact(veh, w.index) == true,
+            value = isOn(IsVehicleWindowIntact(veh, w.index)),
         }
     end
     return options
