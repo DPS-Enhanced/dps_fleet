@@ -184,7 +184,7 @@
     if (o.kind === 'toggle') return o.value ? 'On' : 'Off';
     if (o.kind === 'stepper') { const v = Number(o.value); return v <= -1 ? 'Stock' : `Level ${v + 1}${o.max == null ? '' : ' of ' + (Number(o.max) + 1)}`; }
     if (o.kind === 'pick' || o.kind === 'colour') { const c = curChoice(o); return c ? String(c.label) : 'Not set'; }
-    if (o.kind === 'action') return o.value === false ? 'Looks unavailable — click to see why' : '';
+    if (o.kind === 'action') return o.value === false ? 'Not available. Click to see why' : '';
     return '';
   }
   function controlHtml(o) {
@@ -550,10 +550,32 @@
         ],
       },
       info: { ok: true, info: { speed: 232, seats: 4, cls: 'Emergency', dims: { l: 5.2, w: 2.1, h: 1.6 } }, handling: null, favorite: false },
+      // The workshop: the vehicle, its sections, and one section's options, one of each kind.
+      'ws:open': {
+        ok: true, vehicle: { name: 'Vapid Police Cruiser', model: 'police', plate: '8ABC123' }, colourHex: {},
+        sections: [
+          { id: 'extras', label: 'Extras', icon: 'fa-puzzle-piece' }, { id: 'liveries', label: 'Liveries', icon: 'fa-palette' },
+          { id: 'performance', label: 'Performance', icon: 'fa-gauge-high' }, { id: 'colours', label: 'Colours', icon: 'fa-fill-drip' },
+          { id: 'sirens', label: 'Sirens', icon: 'fa-bullhorn' }, { id: 'repair', label: 'Repair', icon: 'fa-wrench' },
+        ],
+      },
+      'ws:sheet': {
+        ok: true,
+        sheet: {
+          options: [
+            { key: 'x1', kind: 'toggle', label: 'Light bar', value: true },
+            { key: 'x2', kind: 'toggle', label: 'Push bar', value: false },
+            { key: 'eng', kind: 'stepper', label: 'Engine', value: 2, max: 3 },
+            { key: 'liv', kind: 'pick', label: 'Livery', value: 1, choices: [{ value: 0, label: 'Plain' }, { value: 1, label: 'Mission Row' }, { value: 2, label: 'Vespucci' }] },
+            { key: 'fix', kind: 'action', label: 'Field repair', value: true },
+            { key: 'full', kind: 'action', label: 'Full repair', value: false },
+          ],
+        },
+      },
     };
     window.fetch = (url) => Promise.resolve({ json: () => Promise.resolve(answers[String(url).split('/').pop()] || { ok: false }) });
     window.postMessage({
-      action: 'open', vehicles: cars, total: 901, recent: [], favorites: ['sultanrs'],
+      action: 'open', mode: location.hash === '#show=workshop' ? 'workshop' : undefined, vehicles: cars, total: 901, recent: [], favorites: ['sultanrs'],
       deptNames: { police: 'Los Santos Police Department', ems: 'Emergency Medical Services' }, deptCodes: { police: 'LSPD', ems: 'EMS' },
       categoryLabels: { super: 'Super', sports: 'Sports', motorcycles: 'Motorcycles' },
     }, '*');
