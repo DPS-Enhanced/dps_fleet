@@ -1,8 +1,23 @@
 <p align="center"><img src=".github/dps-logo.svg" alt="DelPerroSands" width="360"></p>
 
-# dps-fleet
+# dps_fleet
 
-**dps-fleet** is a Qbox-native FiveM resource that puts the vehicle browser and
+**This is the DPS Enhanced edition, for Qbox on FiveM for GTAV Enhanced.** It was called
+`dps-fleet` until v3.1.0. If you are updating: rename the folder to `dps_fleet` and change
+`ensure dps-fleet` to `ensure dps_fleet` in `server.cfg`. The original, for the older FiveM, is
+at [DaemonAlex/dps-fleet](https://github.com/DaemonAlex/dps-fleet).
+
+What changed for Enhanced:
+
+- **Keys** come from whichever keys script the server runs, through `dps_core`. `wasabi_carlock`
+  is no longer needed.
+- **Photos** no longer need a paid script. See [Vehicle photos](#vehicle-photos).
+- `ox_lib` and `ox_target` are met by `dps_lib` and `dps_target`, which answer to those names.
+- **Not done yet:** the panel still wears its old look. It is being redrawn to the
+  [DPS Look](https://github.com/DPS-Enhanced/dps-enhanced/blob/main/docs/design-language.md).
+- **Not yet seen in game on Enhanced.**
+
+**dps_fleet** is a Qbox-native FiveM resource that puts the vehicle browser and
 the vehicle workshop on one panel. Press **F7** (or type `/fleet`) to search
 every vehicle on the server — by group, department, kind, price, brand, or
 free text — see its photo where one exists, spawn it, replace the car you're
@@ -135,18 +150,41 @@ opens this one.
 | [qbx_core](https://github.com/Qbox-project/qbx_core) | yes | jobs, player data, vehicle spawning, the vehicle registry |
 | [oxmysql](https://github.com/overextended/oxmysql) | yes | custom liveries, saved mods, presets, livery memory, siren assignments |
 | [ox_target](https://github.com/overextended/ox_target) | yes | the "Workshop" option and trunk-gear options on vehicles |
-| wasabi_carlock | optional | hands the player a key on spawn, if it's running |
-| jg-vehiclestudio | optional | vehicle photos in Browse |
+| dps_core | optional | hands the player a key on spawn, through the server's keys script |
+| wasabi_carlock | optional | the same, on a server that runs it and not dps_core |
+| jg-vehiclestudio | optional | vehicle photos in Browse. Without it, see [Vehicle photos](#vehicle-photos) |
+
+On a DPS Enhanced server `ox_lib` and `ox_target` are met by `dps_lib` and `dps_target`. Each
+answers to the old name, so nothing here needs changing.
+
+## Vehicle photos
+
+Browse shows a photo of each vehicle. It looks in three places, in this order:
+
+1. `jg-vehiclestudio`, if that script is running.
+2. The panel's own folder: `html/vehicles/<model>.webp`, one file per vehicle, named by its
+   spawn name. `html/vehicles/adder.webp` is the Adder.
+3. Neither: a plain vehicle shape. Nothing breaks.
+
+**The pictures are not in this repository.** A picture that is free to use is not always ours
+to republish, so each server brings its own. Put the files in `html/vehicles/` and restart the
+resource.
+
+A picture should be a `.webp`, about 256 wide, on a clear background. Every player downloads
+the folder on their first join, so keep each file small: 700 vehicles at 5 KB each is 3.5 MB.
+
+Planned: a photo studio inside this script, so staff can take a matching picture of any
+vehicle on the server, add-on cars included.
 
 ---
 
 ## Install
 
-1. Copy the `dps-fleet` folder into your resources tree (on DPS: `[dps]/dps-fleet`).
+1. Copy the `dps_fleet` folder into your resources tree (on DPS: `[dps]/dps_fleet`).
 2. Add one line to `server.cfg`, after `ox_lib`, `qbx_core`, `oxmysql` and
    `ox_target`:
    ```
-   ensure dps-fleet
+   ensure dps_fleet
    ```
 3. Grant the Browse ace. With `Config.AutoAces = true` (the default) the
    server grants it itself at start to `group.admin` and `group.tester` if
@@ -379,6 +417,7 @@ Credits above.
 
 ## Recent changes
 
+- **2 December 2026, v3.1.0.** The DPS Enhanced edition. Renamed to `dps_fleet`. Keys through `dps_core`. Photos from the panel's own folder, with no paid script needed. Not yet seen in game on Enhanced, and the panel is not yet redrawn to the DPS Look.
 - **12 November 2026.** README: what it is for, how it works alone and with paid scripts, other DPS scripts.
 - **31 October 2026.** Departments now match the jobs DelPerroSands runs: the Roxwood police, sheriff, fire and medical departments are removed, and the hospital department is `lsmc`. `data/emergency.json`, `shared/groups.lua` and the trunk gear list were updated together. If your server has other departments, add them in those three places.
 

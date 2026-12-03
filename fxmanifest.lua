@@ -2,10 +2,11 @@ fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 
-name 'dps-fleet'
-description 'DPS Fleet: the vehicle browser and the workshop on one panel (Del Perro Sands)'
-author 'DelPerroSands'
-version '3.0.0'
+name 'dps_fleet'
+description 'DPS Fleet: the vehicle browser and the workshop on one panel. For Qbox on FiveM for GTAV Enhanced. Called dps-fleet until v3.1.0.'
+author 'DPS Enhanced'
+version '3.1.0'
+repository 'https://github.com/DPS-Enhanced/dps_fleet'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -20,6 +21,13 @@ client_scripts { '@qbx_core/modules/playerdata.lua', 'client.lua', 'client/works
 server_scripts { '@oxmysql/lib/MySQL.lua', 'server.lua' }
 
 ui_page 'html/index.html'
-files { 'html/index.html', 'html/style.css', 'html/dps-look.css', 'html/app.js', 'html/dps-logo.svg' }
+files {
+    'html/index.html', 'html/style.css', 'html/dps-look.css', 'html/app.js', 'html/dps-logo.svg',
+    -- Vehicle photos, one per model: html/vehicles/<model>.webp. They are not in the repository.
+    -- Each server brings its own. See "Vehicle photos" in the README.
+    'html/vehicles/*.webp',
+}
 
+-- ox_lib and ox_target are met by dps_lib and dps_target on a DPS Enhanced server: each answers
+-- to the old name. dps_core is optional and hands out keys through the server's keys script.
 dependencies { 'ox_lib', 'qbx_core', 'oxmysql', 'ox_target' }

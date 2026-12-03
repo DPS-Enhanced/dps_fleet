@@ -43,7 +43,24 @@
 
   /* ---------- rendering: browse ---------- */
   const sub = (v) => v.category === 'emergency' ? (v.kind || 'Emergency') : (S.catLabels[v.category] || v.category);
-  const photo = (v, big) => v.photo ? `<img src="${esc(v.photo)}" alt=""${big ? '' : ' loading="lazy"'}>` : `<i class="fa-solid ${ICON[v.type] || 'fa-car-side'}"></i>`;
+  // DPS Enhanced: a photo comes from jg-vehiclestudio when it is running. Otherwise the panel
+  // looks for its own picture, html/vehicles/<model>.webp, and when that file is not there the
+  // picture is swapped for the plain vehicle shape. A model's name is letters, digits and
+  // underscores only, so it is safe as a file name. Anything else gets the shape straight away.
+  const shape = (v) => `<i class="fa-solid ${ICON[v.type] || 'fa-car-side'}"></i>`;
+  const ownPhoto = (v) => /^[a-z0-9_]{1,40}$/.test(String(v.model)) ? `vehicles/${v.model}.webp` : '';
+  const photo = (v, big) => {
+    const src = v.photo || ownPhoto(v);
+    return src ? `<img src="${esc(src)}" alt="" data-shape="${esc(ICON[v.type] || 'fa-car-side')}"${big ? '' : ' loading="lazy"'}>` : shape(v);
+  };
+  // A picture that fails to load does not bubble, so this listens on the way down.
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.dataset.shape) return;
+    const icon = document.createElement('i');
+    icon.className = 'fa-solid ' + (/^fa-[a-z-]+$/.test(img.dataset.shape) ? img.dataset.shape : 'fa-car-side');
+    img.replaceWith(icon);
+  }, true);
   function rowHtml(v, i) {
     const em = v.category === 'emergency';
     const right = em ? `<span class="badge" title="${esc(S.deptNames[v.dept] || v.dept || '')}">${esc(S.deptCodes[v.dept] || v.dept || '')}</span>`

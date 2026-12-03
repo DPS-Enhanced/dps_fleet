@@ -1,3 +1,7 @@
 *.bak
 *.bak-*
 data/fleet_state.json
+
+# Vehicle photos. A picture that is free to use is not always ours to republish, so each
+# server brings its own. See "Vehicle photos" in the README.
+html/vehicles/*.webp

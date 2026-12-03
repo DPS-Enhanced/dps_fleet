@@ -54,8 +54,10 @@ end)
 local function loadPhotos()
     if PHOTOS then return PHOTOS end
     PHOTOS = {}
+    -- DPS Enhanced: jg-vehiclestudio is one source of photos, not the only one. Without it the
+    -- panel looks for a picture of its own in html/vehicles/<model>.webp, and shows a plain
+    -- vehicle shape when there is none. So this is not a warning any more.
     if GetResourceState('jg-vehiclestudio') ~= 'started' then
-        lib.print.warn('jg-vehiclestudio not running; no vehicle photos')
         return PHOTOS
     end
     local registry = exports.qbx_core:GetVehiclesByName()
@@ -169,6 +171,14 @@ lib.callback.register('dps-fleet:server:spawn', function(source, model, mode, be
     end
     local veh = NetworkGetEntityFromNetworkId(netId)
     local plate = veh ~= 0 and qbx.getVehiclePlate(veh) or nil
+
+    -- DPS Enhanced: the keys come from whichever keys script the server runs, through dps_core.
+    -- It is asked here, on the server, so a player cannot ask for keys to a car they did not
+    -- spawn. Without dps_core this is skipped, and the client's own key hand-off still runs.
+    if veh ~= 0 and GetResourceState('dps_core') == 'started' then
+        pcall(function() exports.dps_core:GiveKeys(source, veh, true) end)
+    end
+
     lib.print.info(('spawned %s plate %s for src %s (%s) in %d ms'):format(model, tostring(plate), source, mode, GetGameTimer() - started))
     return true, plate, netId
 end)
