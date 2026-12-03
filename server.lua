@@ -408,16 +408,27 @@ end
 
 local function grantAces()
     if not Config.AutoAces then return end
-    local granted = {}
+    local granted, refused = {}, false
     for _, group in ipairs({ 'group.admin', 'group.tester' }) do
         if IsPrincipalAceAllowed(group, 'dps.fleet') then
             granted[#granted + 1] = group .. '=already'
         else
             ExecuteCommand(('add_ace %s dps.fleet allow'):format(group))
-            granted[#granted + 1] = group .. '=granted'
+            -- DPS Enhanced: say what happened, not what was asked for. A resource may only
+            -- run add_ace if server.cfg lets it, and the server refuses quietly when it does
+            -- not. This used to print "granted" either way.
+            if IsPrincipalAceAllowed(group, 'dps.fleet') then
+                granted[#granted + 1] = group .. '=granted'
+            else
+                granted[#granted + 1] = group .. '=REFUSED'
+                refused = true
+            end
         end
     end
     lib.print.info(('dps.fleet ace: %s'):format(table.concat(granted, ' ')))
+    if refused then
+        lib.print.warn('the server would not let this resource grant dps.fleet, so nobody can open Browse. Add these lines to server.cfg: add_ace group.admin dps.fleet allow / add_ace group.tester dps.fleet allow')
+    end
 end
 
 local WORKSHOP_TABLES = {
