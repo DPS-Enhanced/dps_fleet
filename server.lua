@@ -2,7 +2,7 @@
     dps-carmenu server  (Qbox native: qbx.spawnVehicle, qbx.getVehiclePlate, lib.callback)
     Access is the ace `dps.carmenu` (server.cfg grants it to group.admin and group.tester).
     Every callback re-checks the ace; client arguments are validated before use.
-    Replace mode removes the vehicle the player sits in first (Damon: "remove anything").
+    Replace mode removes the vehicle the player sits in first (the owner: "remove anything").
 
     data/fleet_state.json  — copy of the fleet state file (registry-refresh.sh drops it in at start)
     data/emergency.json    — model -> { dept, kind } for the emergency fleet (committed)

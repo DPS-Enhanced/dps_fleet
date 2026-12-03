@@ -473,26 +473,38 @@
 
   /* ---------- move and resize, remembered per player ---------- */
   const geo = store('dps-fleet-geo', {});
+
+  // DPS Enhanced: every size in the panel is written for a screen 1080 high. The whole panel
+  // is scaled by the screen's height over 1080, so it grows and shrinks as one piece, as the
+  // HUD does. Sizes the player sets by dragging are kept in the panel's own units, which is
+  // why a drag in screen pixels is divided by the scale before it is used.
+  const scale = () => Math.max(0.6, Math.min(2.5, window.innerHeight / 1080));
+  const tallest = () => (window.innerHeight * 0.85) / scale();
+  function applyScale() { app.style.zoom = scale(); }
+  window.addEventListener('resize', () => { applyScale(); applyGeo(); });
+
   function applyGeo() {
+    applyScale();
     if (geo.w) document.documentElement.style.setProperty('--w', Math.max(480, Math.min(1100, geo.w)) + 'px');
-    if (geo.h) document.documentElement.style.setProperty('--h', Math.max(180, Math.min(window.innerHeight * 0.85, geo.h)) + 'px');
+    // Without a height the player chose, the panel takes the share of the screen it always did.
+    document.documentElement.style.setProperty('--h', Math.max(180, Math.min(tallest(), geo.h || (window.innerHeight * 0.62) / scale())) + 'px');
     if (geo.x != null && geo.y != null) { app.style.left = geo.x + 'px'; app.style.top = geo.y + 'px'; app.style.transform = 'none'; }
   }
   function drag(handle, onMove, onEnd) {
     let sx = 0, sy = 0, active = false;
     handle.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; active = true; handle.setPointerCapture(e.pointerId); handle.classList.add('on'); e.preventDefault(); onMove.start && onMove.start(); });
-    handle.addEventListener('pointermove', (e) => { if (active) onMove(e.clientX - sx, e.clientY - sy); });
+    handle.addEventListener('pointermove', (e) => { if (active) onMove((e.clientX - sx) / scale(), (e.clientY - sy) / scale()); });
     handle.addEventListener('pointerup', () => { active = false; handle.classList.remove('on'); onEnd && onEnd(); save('dps-fleet-geo', geo); });
   }
   let base = {};
   const mover = (dx, dy) => { app.style.left = (base.x + dx) + 'px'; app.style.top = (base.y + dy) + 'px'; app.style.transform = 'none'; geo.x = base.x + dx; geo.y = base.y + dy; };
-  mover.start = () => { const r = app.getBoundingClientRect(); base = { x: r.left, y: r.top }; };
+  mover.start = () => { const r = app.getBoundingClientRect(); base = { x: r.left / scale(), y: r.top / scale() }; };
   drag($('#grip'), mover);
   const wider = (dx) => { geo.w = Math.max(480, Math.min(1100, base.w + dx)); document.documentElement.style.setProperty('--w', geo.w + 'px'); };
-  wider.start = () => { base.w = app.getBoundingClientRect().width; };
+  wider.start = () => { base.w = app.getBoundingClientRect().width / scale(); };
   drag($('#wgrip'), wider);
-  const taller = (dx, dy) => { geo.h = Math.max(180, Math.min(window.innerHeight * 0.85, base.h + dy)); document.documentElement.style.setProperty('--h', geo.h + 'px'); };
-  taller.start = () => { base.h = panel.getBoundingClientRect().height; };
+  const taller = (dx, dy) => { geo.h = Math.max(180, Math.min(tallest(), base.h + dy)); document.documentElement.style.setProperty('--h', geo.h + 'px'); };
+  taller.start = () => { base.h = panel.getBoundingClientRect().height / scale(); };
   drag($('#hgrip'), taller);
 
   /* ---------- messages from the client ---------- */
