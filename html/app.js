@@ -184,7 +184,7 @@
     if (o.kind === 'toggle') return o.value ? 'On' : 'Off';
     if (o.kind === 'stepper') { const v = Number(o.value); return v <= -1 ? 'Stock' : `Level ${v + 1}${o.max == null ? '' : ' of ' + (Number(o.max) + 1)}`; }
     if (o.kind === 'pick' || o.kind === 'colour') { const c = curChoice(o); return c ? String(c.label) : 'Not set'; }
-    if (o.kind === 'action') return o.value === false ? 'Looks unavailable — click to see why' : '';
+    if (o.kind === 'action') return o.value === false ? 'Not available. Click to see why' : '';
     return '';
   }
   function controlHtml(o) {
@@ -473,26 +473,38 @@
 
   /* ---------- move and resize, remembered per player ---------- */
   const geo = store('dps-fleet-geo', {});
+
+  // DPS Enhanced: every size in the panel is written for a screen 1080 high. The whole panel
+  // is scaled by the screen's height over 1080, so it grows and shrinks as one piece, as the
+  // HUD does. Sizes the player sets by dragging are kept in the panel's own units, which is
+  // why a drag in screen pixels is divided by the scale before it is used.
+  const scale = () => Math.max(0.6, Math.min(2.5, window.innerHeight / 1080));
+  const tallest = () => (window.innerHeight * 0.85) / scale();
+  function applyScale() { app.style.zoom = scale(); }
+  window.addEventListener('resize', () => { applyScale(); applyGeo(); });
+
   function applyGeo() {
+    applyScale();
     if (geo.w) document.documentElement.style.setProperty('--w', Math.max(480, Math.min(1100, geo.w)) + 'px');
-    if (geo.h) document.documentElement.style.setProperty('--h', Math.max(180, Math.min(window.innerHeight * 0.85, geo.h)) + 'px');
+    // Without a height the player chose, the panel takes the share of the screen it always did.
+    document.documentElement.style.setProperty('--h', Math.max(180, Math.min(tallest(), geo.h || (window.innerHeight * 0.62) / scale())) + 'px');
     if (geo.x != null && geo.y != null) { app.style.left = geo.x + 'px'; app.style.top = geo.y + 'px'; app.style.transform = 'none'; }
   }
   function drag(handle, onMove, onEnd) {
     let sx = 0, sy = 0, active = false;
     handle.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; active = true; handle.setPointerCapture(e.pointerId); handle.classList.add('on'); e.preventDefault(); onMove.start && onMove.start(); });
-    handle.addEventListener('pointermove', (e) => { if (active) onMove(e.clientX - sx, e.clientY - sy); });
+    handle.addEventListener('pointermove', (e) => { if (active) onMove((e.clientX - sx) / scale(), (e.clientY - sy) / scale()); });
     handle.addEventListener('pointerup', () => { active = false; handle.classList.remove('on'); onEnd && onEnd(); save('dps-fleet-geo', geo); });
   }
   let base = {};
   const mover = (dx, dy) => { app.style.left = (base.x + dx) + 'px'; app.style.top = (base.y + dy) + 'px'; app.style.transform = 'none'; geo.x = base.x + dx; geo.y = base.y + dy; };
-  mover.start = () => { const r = app.getBoundingClientRect(); base = { x: r.left, y: r.top }; };
+  mover.start = () => { const r = app.getBoundingClientRect(); base = { x: r.left / scale(), y: r.top / scale() }; };
   drag($('#grip'), mover);
   const wider = (dx) => { geo.w = Math.max(480, Math.min(1100, base.w + dx)); document.documentElement.style.setProperty('--w', geo.w + 'px'); };
-  wider.start = () => { base.w = app.getBoundingClientRect().width; };
+  wider.start = () => { base.w = app.getBoundingClientRect().width / scale(); };
   drag($('#wgrip'), wider);
-  const taller = (dx, dy) => { geo.h = Math.max(180, Math.min(window.innerHeight * 0.85, base.h + dy)); document.documentElement.style.setProperty('--h', geo.h + 'px'); };
-  taller.start = () => { base.h = panel.getBoundingClientRect().height; };
+  const taller = (dx, dy) => { geo.h = Math.max(180, Math.min(tallest(), base.h + dy)); document.documentElement.style.setProperty('--h', geo.h + 'px'); };
+  taller.start = () => { base.h = panel.getBoundingClientRect().height / scale(); };
   drag($('#hgrip'), taller);
 
   /* ---------- messages from the client ---------- */
@@ -538,10 +550,32 @@
         ],
       },
       info: { ok: true, info: { speed: 232, seats: 4, cls: 'Emergency', dims: { l: 5.2, w: 2.1, h: 1.6 } }, handling: null, favorite: false },
+      // The workshop: the vehicle, its sections, and one section's options, one of each kind.
+      'ws:open': {
+        ok: true, vehicle: { name: 'Vapid Police Cruiser', model: 'police', plate: '8ABC123' }, colourHex: {},
+        sections: [
+          { id: 'extras', label: 'Extras', icon: 'fa-puzzle-piece' }, { id: 'liveries', label: 'Liveries', icon: 'fa-palette' },
+          { id: 'performance', label: 'Performance', icon: 'fa-gauge-high' }, { id: 'colours', label: 'Colours', icon: 'fa-fill-drip' },
+          { id: 'sirens', label: 'Sirens', icon: 'fa-bullhorn' }, { id: 'repair', label: 'Repair', icon: 'fa-wrench' },
+        ],
+      },
+      'ws:sheet': {
+        ok: true,
+        sheet: {
+          options: [
+            { key: 'x1', kind: 'toggle', label: 'Light bar', value: true },
+            { key: 'x2', kind: 'toggle', label: 'Push bar', value: false },
+            { key: 'eng', kind: 'stepper', label: 'Engine', value: 2, max: 3 },
+            { key: 'liv', kind: 'pick', label: 'Livery', value: 1, choices: [{ value: 0, label: 'Plain' }, { value: 1, label: 'Mission Row' }, { value: 2, label: 'Vespucci' }] },
+            { key: 'fix', kind: 'action', label: 'Field repair', value: true },
+            { key: 'full', kind: 'action', label: 'Full repair', value: false },
+          ],
+        },
+      },
     };
     window.fetch = (url) => Promise.resolve({ json: () => Promise.resolve(answers[String(url).split('/').pop()] || { ok: false }) });
     window.postMessage({
-      action: 'open', vehicles: cars, total: 901, recent: [], favorites: ['sultanrs'],
+      action: 'open', mode: location.hash === '#show=workshop' ? 'workshop' : undefined, vehicles: cars, total: 901, recent: [], favorites: ['sultanrs'],
       deptNames: { police: 'Los Santos Police Department', ems: 'Emergency Medical Services' }, deptCodes: { police: 'LSPD', ems: 'EMS' },
       categoryLabels: { super: 'Super', sports: 'Sports', motorcycles: 'Motorcycles' },
     }, '*');

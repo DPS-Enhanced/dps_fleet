@@ -3,16 +3,7 @@ Config = Config or {}
 -----------------------------------------------------------
 -- [[ 3. JOB ACCESS CONTROL ]]
 -----------------------------------------------------------
-Config.EnableJobRestrictions = true    -- DSRP: emergency-job restriction ON (enforced server-side)
-Config.EnableGradeRestrictions = false -- Enable grade/rank requirements
-Config.DisableZoneRestrictions = true  -- DSRP 2026-08-22: zones OFF — emergency jobs may modify anywhere (job check still enforced server-side)
-
--- Keep the hand-authored mappings below. Without this flag,
--- Config.AutoConfigureJobSystem() runs during Initialize and OVERWRITES this
--- table with a generic list, silently dropping saspr/statepolice/trooper from
--- police and the whole mechanic group, so those jobs failed authorization even
--- though they are listed here.
-Config.ManualJobSystem = true
+Config.EnableJobRestrictions = true    -- true: only the workshop jobs may use the workshop. Checked on the server.
 
 -- Drop-in job access (DPS 2026-09-27). With AutoJobs the workshop job set is derived
 -- at resource start from exports.qbx_core:GetJobs(), so a new department needs no edit here.
@@ -26,7 +17,7 @@ Config.AutoAces = true                     -- true: grant the dps.fleet ace to g
 -- fib, doc, dfw. Fire+EMS are lsfd and ambulance. The old list carried names
 -- that don't exist here (sahp/saspr/statepolice/trooper/lspd/sheriff), which
 -- locked SASP/FIB/DOC/DFW out of the menu entirely.
--- DPS 2026-09-27: the mechanic group is IN (Damon: "EVM any vehicle" for admins and mechanics); JobMappings drives MENU access
+-- DPS 2026-09-27: the mechanic group is IN (the owner: "EVM any vehicle" for admins and mechanics); JobMappings drives MENU access
 -- (police+fire+ambulance+mechanic). Mechanic repair pricing comes from
 -- Config.RepairCosts.freeForJobs, which is a separate list.
 Config.JobMappings = { -- DPS 2026-09-25: group keys, not job names. Every LEO / fire / medical job listed.
@@ -96,42 +87,6 @@ Config.RepairCosts = {
         {job = 'lsfd', discount = 0.25},
         {job = 'sams', discount = 0.25}, -- DPS 2026-09-25: medical set (was vendor 'ambulance')
         {job = 'lsmc', discount = 0.25},
-    }
-}
-
------------------------------------------------------------
--- JOB-SPECIFIC DEFAULTS (v2.1.1+)
--- Zone-aware menu defaults for better UX
------------------------------------------------------------
--- Group keys (police / fire / ambulance) match Config.JobMappings; these are NOT job names.
-Config.JobDefaults = {
-    enabled = true,                    -- Enable zone-specific defaults
-    police = {
-        defaultColors = {              -- Default vehicle colors
-            primary = 0,               -- Black
-            secondary = 0              -- Black
-        },
-        suggestedNeonColor = {0, 0, 255},  -- Blue neon
-        priorityExtras = {1, 2, 3},    -- Lightbar, pushbar, spots
-        showNeon = false               -- Police usually don't want neon
-    },
-    fire = {
-        defaultColors = {
-            primary = 27,              -- Red
-            secondary = 0              -- Black
-        },
-        suggestedNeonColor = {255, 0, 0},  -- Red neon
-        priorityExtras = {1, 2},       -- Lightbar, equipment
-        showNeon = false
-    },
-    ambulance = {
-        defaultColors = {
-            primary = 111,             -- White
-            secondary = 27             -- Red accent
-        },
-        suggestedNeonColor = {255, 255, 255},  -- White neon
-        priorityExtras = {1, 3},       -- Lightbar, medical equipment
-        showNeon = false
     }
 }
 
@@ -214,34 +169,10 @@ Config.InputValidation = {
 
 -----------------------------------------------------------
 -- [[ 9. NAMED CONSTANTS ]]
--- Replace magic numbers for better maintainability
 -----------------------------------------------------------
 Config.Constants = {
-    -- Vehicle classes
-    VEHICLE_CLASS_EMERGENCY = 18,
-
-    -- Damage thresholds
-    DAMAGE_MINOR = 750,               -- Above this = minor damage
-    DAMAGE_MODERATE = 500,            -- Above this = moderate damage
-    DAMAGE_SEVERE = 250,              -- Above this = severe damage
-    DAMAGE_CRITICAL = 100,            -- Above this = critical damage
-
-    -- Engine health
-    ENGINE_HEALTHY = 1000,
+    -- A field repair brings the engine back to this much health at most. 1000 is new.
     ENGINE_MAX_FIELD_REPAIR = 350,
-
-    -- Cooldowns (ms)
-    COOLDOWN_FIELD_REPAIR = 300000,   -- 5 minutes
-    COOLDOWN_MENU_REOPEN = 500,       -- 500ms anti-spam
-
-    -- Distances
-    ZONE_CHECK_INTERVAL = 1000,       -- Check zone every 1 second
-    MARKER_FADE_START = 30.0,
-    MARKER_FADE_END = 5.0,
-
-    -- Cache durations
-    CACHE_JOB_DURATION = 300000,      -- 5 minutes
-    CACHE_VEHICLE_DURATION = 60000,   -- 1 minute
 }
 
 -----------------------------------------------------------
@@ -251,7 +182,7 @@ Config.Constants = {
 -- resource kept at the top level of its own Config lives under Config.TrunkGear
 -- so no key can collide with the workshop's.
 --
--- Damon 2026-09-27: "add fire gear to engines and other fire cars as well as
+-- The owner, 2026-09-27: "add fire gear to engines and other fire cars as well as
 -- police, swat and other jobs in vehicles that need them". Gear is therefore
 -- chosen by the vehicle's DEPARTMENT (data/emergency.json), not by a hand list.
 -----------------------------------------------------------

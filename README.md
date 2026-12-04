@@ -32,8 +32,7 @@ browser) and **dps-EVM** (the workshop, formerly Emergency Vehicle Menu) —
 into one resource, one config, and one ace. If you ran either of those before,
 see [Upgrading from dps-EVM / dps-carmenu](#upgrading-from-dps-evm--dps-carmenu).
 
-![dps-fleet panel](docs/fleet-panel.png)
-*(screenshot pending — drop Damon's capture in at `docs/fleet-panel.png`)*
+A picture of the panel taken in game is still to come.
 
 ---
 
@@ -221,8 +220,6 @@ Every `Config.*` key lives in `config.lua`, grouped the same way the file is.
 | `ExtraWorkshopJobs` | `{ 'mechanic' }` | Extra job names added to the auto-derived set (jobs that aren't typed `leo`/`ems` but should still get the Workshop) |
 | `AutoAces` | `true` | Grant the `dps.fleet` ace to `group.admin` and `group.tester` at start if either is missing it |
 | `JobMappings` | `{ police = {...}, fire = {...}, ambulance = {...}, mechanic = {...} }` | **Only read when `AutoJobs = false`.** Manual group → job-names map; group keys, not job names |
-| `EnableGradeRestrictions`, `DisableZoneRestrictions`, `ManualJobSystem` | `false`, `true`, `true` | Carried over from dps-EVM; not read anywhere in the current code — reserved |
-| `JobDefaults` | `enabled = true`, plus a `police`/`fire`/`ambulance` sub-table each with `defaultColors`, `suggestedNeonColor`, `priorityExtras`, `showNeon` | Carried over from dps-EVM; not read anywhere on this branch — reserved |
 
 ### Feature toggles
 
@@ -296,11 +293,8 @@ and files here.
 
 ### Constants
 
-`Config.Constants` — only `ENGINE_MAX_FIELD_REPAIR` (`350`, the field-repair
-engine-health cap) is read by the current code. The rest of this table
-(`DAMAGE_*`, `ENGINE_HEALTHY`, `COOLDOWN_*`, `ZONE_CHECK_INTERVAL`,
-`MARKER_FADE_*`, `CACHE_*`) is carried over from dps-EVM and currently unused
-— reserved, do not expect it to change behaviour.
+`Config.Constants` holds one value: `ENGINE_MAX_FIELD_REPAIR` (`350`). A field repair brings
+the engine back to that much health at most, where 1000 is new.
 
 ### Trunk gear
 
@@ -414,6 +408,7 @@ Credits above.
 
 ## Recent changes
 
+- **3 December 2026, v3.1.0.** The panel is in the DPS Look and scales with the screen. Its fonts and icons ship inside the resource, so nothing loads from the internet. Settings that nothing read were removed from `config.lua`: `EnableGradeRestrictions`, `DisableZoneRestrictions`, `ManualJobSystem`, `JobDefaults` and all but one of `Constants`. If your own `config.lua` still has them, they do no harm. Five guides written for the older Emergency Vehicle Menu were removed.
 - **2 December 2026, v3.1.0.** The DPS Enhanced edition. Renamed to `dps_fleet`. Keys through `dps_core`. Photos from the panel's own folder, with no paid script needed. Not yet seen in game on Enhanced, and the panel is not yet redrawn to the DPS Look.
 - **12 November 2026.** README: what it is for, how it works alone and with paid scripts, other DPS scripts.
 - **31 October 2026.** Departments now match the jobs DelPerroSands runs: the Roxwood police, sheriff, fire and medical departments are removed, and the hospital department is `lsmc`. `data/emergency.json`, `shared/groups.lua` and the trunk gear list were updated together. If your server has other departments, add them in those three places.

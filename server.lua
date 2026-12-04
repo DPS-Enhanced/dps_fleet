@@ -2,7 +2,7 @@
     dps-carmenu server  (Qbox native: qbx.spawnVehicle, qbx.getVehiclePlate, lib.callback)
     Access is the ace `dps.carmenu` (server.cfg grants it to group.admin and group.tester).
     Every callback re-checks the ace; client arguments are validated before use.
-    Replace mode removes the vehicle the player sits in first (Damon: "remove anything").
+    Replace mode removes the vehicle the player sits in first (the owner: "remove anything").
 
     data/fleet_state.json  — copy of the fleet state file (registry-refresh.sh drops it in at start)
     data/emergency.json    — model -> { dept, kind } for the emergency fleet (committed)
@@ -176,18 +176,27 @@ lib.callback.register('dps-fleet:server:spawn', function(source, model, mode, be
     -- It is asked here, on the server, so a player cannot ask for keys to a car they did not
     -- spawn. Without dps_core this is skipped, and the client's own key hand-off still runs.
     if veh ~= 0 and GetResourceState('dps_core') == 'started' then
-        pcall(function() exports.dps_core:GiveKeys(source, veh, true) end)
+        -- Not quiet: the keys script says "you got the keys", so the player can see it worked.
+        pcall(function() exports.dps_core:GiveKeys(source, veh, false) end)
     end
 
     lib.print.info(('spawned %s plate %s for src %s (%s) in %d ms'):format(model, tostring(plate), source, mode, GetGameTimer() - started))
     return true, plate, netId
 end)
 
+-- DPS Enhanced: IsEntityAVehicle is not there on the Enhanced server, and calling it threw an
+-- error that stopped "Remove mine" and everything in the workshop that names a vehicle. The
+-- kind of an entity is asked for by number: 2 is a vehicle.
+local ENTITY_VEHICLE <const> = 2
+local function isVehicle(entity)
+    return entity and entity ~= 0 and DoesEntityExist(entity) and GetEntityType(entity) == ENTITY_VEHICLE
+end
+
 lib.callback.register('dps-fleet:server:delete', function(source, netId)
     if not allowed(source) then return false end
     if type(netId) ~= 'number' then return false end
     local veh = NetworkGetEntityFromNetworkId(netId)
-    if not veh or veh == 0 or not DoesEntityExist(veh) or not IsEntityAVehicle(veh) then return false end
+    if not isVehicle(veh) then return false end
     local ped = GetPlayerPed(source)
     if not ped or ped == 0 then return false end
     if #(GetEntityCoords(ped) - GetEntityCoords(veh)) > 30.0 then return false end
@@ -351,7 +360,7 @@ end
 local function resolveCallerVehicle(src, netId)
     if type(netId) ~= 'number' then return nil end
     local veh = NetworkGetEntityFromNetworkId(netId)
-    if not veh or veh == 0 or not DoesEntityExist(veh) or not IsEntityAVehicle(veh) then return nil end
+    if not isVehicle(veh) then return nil end
     local ped = GetPlayerPed(src)
     if not ped or ped == 0 then return nil end
     if #(GetEntityCoords(ped) - GetEntityCoords(veh)) > 10.0 then return nil end
