@@ -46,7 +46,11 @@ A picture of the panel taken in game is still to come.
   `bikes`, `heli` are recognised shortcuts for the tokens above.
 - **Groups, departments and kinds** — the fleet is organised the way people
   think about it: top groups (Street, Bikes, Racing, Emergency, Work, Air,
-  Sea, Other) → categories within a group. The Emergency group instead groups
+  Sea, Other) → categories within a group. Fleet knows both the DPS categories
+  and the stock Qbox ones that `vehicles.lua` still uses (motorcycles go to Bikes;
+  sedans, coupes, compacts, super and sports classics to Street; open wheel to
+  Racing; planes to Air; utility, commercial and industrial to Work). A category
+  no group lists is never dropped: it shows in Other under its own name. The Emergency group instead groups
   by **department** (Los Santos Police Department, BCSO, SAHP, FIB, DOC, Fish
   & Wildlife, Coast Guard, LSFD, SAMS, LSMC) and then
   by **kind** (Cruiser, Unmarked, SUV / truck, Fire engine, Ladder truck,
@@ -408,6 +412,7 @@ Credits above.
 
 ## Recent changes
 
+- **5 December 2026, v3.2.0.** Browse shows every car again. `vehicles.lua` uses the stock Qbox categories (motorcycles, sedans, super, planes and more), which fleet did not know, so about 476 cars sat in no group and could only be found by typing. Fleet now puts each stock category in its group, and any category it still does not know shows in Other under its own name. Not yet seen in game.
 - **3 December 2026, v3.1.0.** The panel is in the DPS Look and scales with the screen. Its fonts and icons ship inside the resource, so nothing loads from the internet. Settings that nothing read were removed from `config.lua`: `EnableGradeRestrictions`, `DisableZoneRestrictions`, `ManualJobSystem`, `JobDefaults` and all but one of `Constants`. If your own `config.lua` still has them, they do no harm. Five guides written for the older Emergency Vehicle Menu were removed.
 - **2 December 2026, v3.1.0.** The DPS Enhanced edition. Renamed to `dps_fleet`. Keys through `dps_core`. Photos from the panel's own folder, with no paid script needed. Not yet seen in game on Enhanced, and the panel is not yet redrawn to the DPS Look.
 - **12 November 2026.** README: what it is for, how it works alone and with paid scripts, other DPS scripts.
