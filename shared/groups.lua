@@ -17,21 +17,39 @@ Groups.CATEGORY_LABEL = {
     construction = 'Construction', farm = 'Farm', military = 'Military',
     airliners = 'Airliners', bizjets = 'Business jets', aviation = 'General aviation', helicopters = 'Helicopters',
     boats = 'Boats', workboats = 'Work boats', rc = 'RC', trains = 'Trains',
+    -- The stock Qbox categories. vehicles.lua still uses these until every car is sorted into
+    -- the DPS ones above, so fleet knows them too and puts each in the right group.
+    compacts = 'Compacts', sedans = 'Sedans', coupes = 'Coupes', sportsclassics = 'Sports classics', super = 'Super',
+    motorcycles = 'Motorcycles', openwheel = 'Open wheel', planes = 'Planes',
+    utility = 'Utility', commercial = 'Commercial', industrial = 'Industrial',
 }
 
 Groups.GROUPS = {
-    { id = 'street', label = 'Street', cats = { 'daily', 'family', 'luxury', 'suvs', 'pickups', 'vans', 'offroad', 'muscle', 'lowriders', 'classics', 'tuners', 'sports', 'exotics', 'custom' } },
-    { id = 'bikes', label = 'Bikes', cats = { 'cruisers', 'sportbikes', 'dirtbikes', 'scooters', 'dragbikes', 'cycles' } },
-    { id = 'racing', label = 'Racing', cats = { 'race_gt', 'race_proto', 'race_formula', 'race_touring', 'race_sprint', 'race_rally', 'race_drag', 'race_stock', 'race_drift', 'race_offroad' } },
+    { id = 'street', label = 'Street', cats = { 'daily', 'family', 'luxury', 'suvs', 'pickups', 'vans', 'offroad', 'muscle', 'lowriders', 'classics', 'tuners', 'sports', 'exotics', 'custom',
+        'compacts', 'sedans', 'coupes', 'sportsclassics', 'super' } },
+    { id = 'bikes', label = 'Bikes', cats = { 'cruisers', 'sportbikes', 'dirtbikes', 'scooters', 'dragbikes', 'motorcycles', 'cycles' } },
+    { id = 'racing', label = 'Racing', cats = { 'race_gt', 'race_proto', 'race_formula', 'race_touring', 'race_sprint', 'race_rally', 'race_drag', 'race_stock', 'race_drift', 'race_offroad',
+        'openwheel' } },
     { id = 'emergency', label = 'Emergency', cats = { 'emergency' } },
-    { id = 'work', label = 'Work', cats = { 'transit', 'service', 'food', 'haulage', 'trailers', 'construction', 'farm', 'military' } },
-    { id = 'air', label = 'Air', cats = { 'airliners', 'bizjets', 'aviation', 'helicopters' } },
+    { id = 'work', label = 'Work', cats = { 'transit', 'service', 'food', 'haulage', 'trailers', 'construction', 'farm', 'military',
+        'utility', 'commercial', 'industrial' } },
+    { id = 'air', label = 'Air', cats = { 'airliners', 'bizjets', 'aviation', 'helicopters', 'planes' } },
     { id = 'sea', label = 'Sea', cats = { 'boats', 'workboats' } },
     { id = 'other', label = 'Other', cats = { 'rc', 'trains' } },
 }
 
 Groups.GROUP_OF = {}
 for _, g in ipairs(Groups.GROUPS) do for _, c in ipairs(g.cats) do Groups.GROUP_OF[c] = g end end
+
+-- A category no group lists still shows: in Other, under its own name, never nowhere.
+Groups.OTHER = Groups.GROUPS[#Groups.GROUPS]
+
+---The group a category belongs to. Unknown categories belong to Other.
+---@param category string|nil
+---@return table group
+function Groups.groupOf(category)
+    return Groups.GROUP_OF[category] or Groups.OTHER
+end
 
 -- Department keys are the qbx job names (plus police_swat for the tactical fleet).
 Groups.DEPT_ORDER = { 'police', 'police_swat', 'bcso', 'sasp', 'fib', 'doc', 'dfw', 'uscg', 'lsfd', 'sams', 'lsmc', 'unsorted', 'none' }

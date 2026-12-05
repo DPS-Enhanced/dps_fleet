@@ -259,7 +259,7 @@ function Search.sections(list, q, opts)
     for _, v in ipairs(list or {}) do byModel[v.model] = v end
     local function ok(v)
         if not Search.match(v, p) then return false end
-        if gw.group and (Groups.GROUP_OF[v.category] or {}).id ~= gw.group then return false end
+        if gw.group and Groups.groupOf(v.category).id ~= gw.group then return false end
         if gw.dept and lc(v.dept) ~= gw.dept then return false end
         if gw.kind and lc(v.kind) ~= gw.kind then return false end
         return true
@@ -325,6 +325,20 @@ function Search.sections(list, q, opts)
                     local items = {}
                     for _, v in ipairs(sorted) do if v.category == c and ok(v) then items[#items + 1] = v end end
                     push(g.label, Groups.CATEGORY_LABEL[c] or c, items)
+                end
+                -- Other also takes every category no group lists, each under its own name,
+                -- so a car with a category fleet does not know is never left out of the list.
+                if g == Groups.OTHER then
+                    local unknown, order = {}, {}
+                    for _, v in ipairs(sorted) do
+                        local c = v.category
+                        if not Groups.GROUP_OF[c] and ok(v) then
+                            if not unknown[c] then unknown[c] = {}; order[#order + 1] = c end
+                            unknown[c][#unknown[c] + 1] = v
+                        end
+                    end
+                    table.sort(order)
+                    for _, c in ipairs(order) do push(g.label, Groups.CATEGORY_LABEL[c] or c, unknown[c]) end
                 end
             end
         end

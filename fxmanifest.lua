@@ -5,7 +5,7 @@ lua54 'yes'
 name 'dps_fleet'
 description 'DPS Fleet: the vehicle browser and the workshop on one panel. For Qbox on FiveM for GTAV Enhanced. Called dps-fleet until v3.1.0.'
 author 'DPS Enhanced'
-version '3.1.0'
+version '3.2.0'
 repository 'https://github.com/DPS-Enhanced/dps_fleet'
 
 shared_scripts {

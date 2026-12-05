@@ -52,6 +52,27 @@ eq('chip fav', #s, 1); eq('chip fav model', s[1].models[1], 'hellspawn')
 s = Search.sections(L, 'zzz', { chip = 'all' })
 eq('no match: no sections', #s, 0)
 
+-- stock Qbox categories land in their group, and an unknown category lands in Other
+local Q = {
+    { model = 'bati', name = 'Bati 801', brand = 'Pegassi', category = 'motorcycles', type = 'bike', price = 9800, pack = 'vanilla' },
+    { model = 'asea', name = 'Asea', brand = 'Declasse', category = 'sedans', type = 'automobile', price = 9000, pack = 'vanilla' },
+    { model = 'luxor2', name = 'Luxor Deluxe', brand = 'Buckingham', category = 'planes', type = 'plane', price = 1, pack = 'vanilla' },
+    { model = 'oddone', name = 'Odd One', brand = '', category = 'hovercraft', type = 'automobile', price = 1, pack = 'x' },
+}
+local function has(secs, a, b)
+    for _, sec in ipairs(secs) do if sec.a == a and sec.b == b then return true end end
+    return false
+end
+s = Search.sections(Q, '', { chip = 'all' })
+check('motorcycles in Bikes', has(s, 'Bikes', 'Motorcycles'))
+check('sedans in Street', has(s, 'Street', 'Sedans'))
+check('planes in Air', has(s, 'Air', 'Planes'))
+check('unknown category in Other under its own name', has(s, 'Other', 'hovercraft'))
+s = Search.sections(Q, 'bikes', { chip = 'all' })
+eq('bikes word finds motorcycles', #s, 1); check('bikes word: the motorcycles', has(s, 'Bikes', 'Motorcycles'))
+s = Search.sections(Q, '', { chip = 'other' })
+eq('chip other holds only the unknown', #s, 1); check('chip other: hovercraft', has(s, 'Other', 'hovercraft'))
+
 -- groupWords helper
 local rest, gw = Search.groupWords('cops stanier')
 eq('rest', rest, 'stanier'); eq('dept word', gw.dept, 'police')
