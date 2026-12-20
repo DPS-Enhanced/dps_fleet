@@ -13,8 +13,9 @@ What changed for Enhanced:
   is no longer needed.
 - **Photos** no longer need a paid script. See [Vehicle photos](#vehicle-photos).
 - `ox_lib` and `ox_target` are met by `dps_lib` and `dps_target`, which answer to those names.
-- **Not done yet:** the panel still wears its old look. It is being redrawn to the
+- The panel is in the
   [DPS Look](https://github.com/DPS-Enhanced/dps-enhanced/blob/main/docs/design-language.md).
+  Its fonts and icons ship inside the resource.
 - **Not yet seen in game on Enhanced.**
 
 **dps_fleet** is a Qbox-native FiveM resource that puts the vehicle browser and
@@ -41,9 +42,10 @@ A picture of the panel taken in game is still to come.
 ### Browse
 
 - **Search tokens** — type plain words, or narrow with `key:value` tokens:
-  `cat:sports`, `dept:police`, `type:suv`, `brand:vapid`, `price>50000`,
-  `speed<200`, `sort:price-desc`. Words like `cops`, `swat`, `ambulance`,
-  `bikes`, `heli` are recognised shortcuts for the tokens above.
+  `cat:sports`, `type:suv`, `brand:vapid`, `pack:race`, `price:>50000`,
+  `speed:<200`, `sort:price-desc`. Words like `cops`, `swat`, `ambulance`,
+  `bikes`, `heli` are recognised shortcuts for a department, a kind or a group.
+  There is no `dept:` token: use the department's word.
 - **Groups, departments and kinds** — the fleet is organised the way people
   think about it: top groups (Street, Bikes, Racing, Emergency, Work, Air,
   Sea, Other) → categories within a group. Fleet knows both the DPS categories
@@ -57,8 +59,8 @@ A picture of the panel taken in game is still to come.
   Ambulance, Helicopter, …). LSPD SWAT (`police_swat`) has its own row inside
   the Los Santos Police Department department.
 - **Photos** — when [jg-vehiclestudio](#requirements) is installed, Browse
-  shows its default vehicle photo for every model it has one for. No
-  jg-vehiclestudio, no photos — everything else still works.
+  shows its default vehicle photo for every model it has one for. Without it,
+  Browse looks in the panel's own folder. See [Vehicle photos](#vehicle-photos).
 - **Spawn / Replace / Beside** — spawn a car fresh, replace the one you're
   sitting in (removes it first), or spawn one beside you without touching
   what you're in.
@@ -66,6 +68,10 @@ A picture of the panel taken in game is still to come.
   category, price, class, handling summary, and — once you've sat in or
   spawned the car — its current workshop state) for pasting into a ticket or
   an LLM.
+- **Copy handling** copies the vehicle's handling numbers as text. They exist
+  once the car has been spawned or sat in.
+- **Remove mine** removes the vehicle you are in, or the last one you spawned
+  from the panel, if it is within 30 m.
 - **Favorites and recent** — the last 15 vehicles you spawned, and anything
   you've starred, lead an empty search.
 
@@ -97,12 +103,15 @@ adds to any vehicle. Sections (each can be switched off independently, see
   `maxPresetsPerJob` per job.
 - **Livery memory** — with `Config.AutoApplyLivery` on, the livery/extras you
   last set on a model are re-applied automatically the next time you get in
-  one (or one spawns), no menu trip needed.
+  the driver seat of one, no menu trip needed. This works for the vehicles in
+  `data/emergency.json`.
 - **Sirens** — every tone LVC has installed (46 as of this release), grouped
   into ready-made sets (LEO/Whelen, Fire, EMS, RLS, PA, DX5, Sapphire, Smart
   Siren) or built by hand, 2–8 tones with slot 1 always the airhorn. dps-fleet
   owns the assignment; LVC (GPL-3, unmodified except for a small credited
-  read-hook) owns the sound. See [Credits](#credits).
+  read-hook) owns the sound. See [Credits](#credits). Other scripts read the
+  assignments through the `GetSirenAssignments` export, on the server and on
+  the client.
 - **Repairs** — Emergency (quick), Full (station-grade), and Field (needs a
   repair item, has a cooldown) repair, each priced from `Config.RepairCosts`
   with a job discount or a free pass for mechanics.
@@ -189,7 +198,9 @@ vehicle on the server, add-on cars included.
 3. Grant the Browse ace. With `Config.AutoAces = true` (the default) the
    server grants it itself at start to `group.admin` and `group.tester` if
    they don't already have it — you'll see one `dps.fleet ace: …` line in the
-   boot log confirming it. To grant it to another group, or to be explicit,
+   boot log confirming it. If the server will not let a resource run `add_ace`,
+   that line says `=REFUSED` and a warning follows: add the lines below
+   yourself. To grant it to another group, or to be explicit,
    add to `server.cfg`:
    ```
    add_ace group.admin dps.fleet allow
@@ -238,7 +249,7 @@ Every `Config.*` key lives in `config.lua`, grouped the same way the file is.
 | Key | Default | Meaning |
 |---|---|---|
 | `RepairCosts.enabled` | `true` | `false` makes every repair free |
-| `RepairCosts.chargeFrom` | `'bank'` | `'bank'`, `'cash'`, or `'both'` (bank first) |
+| `RepairCosts.chargeFrom` | `'bank'` | `'bank'` and `'both'` try the bank first, then cash. `'cash'` is cash only |
 | `RepairCosts.currency` | `'money'` | Unused/reserved — `chargeFrom` is what the code actually reads |
 | `RepairCosts.fullRepairCost` / `emergencyRepairCost` / `fieldRepairCost` | `500` / `200` / `350` | Base price per repair kind, charged server-side (client-supplied cost is never trusted) |
 | `RepairCosts.freeForJobs` | `{ 'mechanic' }` | Jobs that repair for free |
@@ -252,10 +263,10 @@ Every `Config.*` key lives in `config.lua`, grouped the same way the file is.
 | `FieldRepair.requireItem` / `itemName` / `alternativeItems` | `true` / `'repairkit'` / `{repairkit, toolkit, mechanickit, advanced_repairkit}` | The `ox_inventory` item needed; any name in the alternatives list also works |
 | `FieldRepair.allowedJobs` | every LEO/fire/medical job | Jobs that may field-repair (mechanics aren't listed — they reach repair through the Workshop, which their job set already opens) |
 | `FieldRepair.minGrade` | `0` | Minimum job grade required (`0` = any grade) |
-| `FieldRepair.maxEngineRepair` | `350.0` | Engine health cap a field repair can reach |
+| `FieldRepair.maxEngineRepair` | `350.0` | Unused. The cap the code reads is `Constants.ENGINE_MAX_FIELD_REPAIR` |
 | `FieldRepair.cooldown` | `300000` (5 min) | Per-player cooldown between field repairs |
 | `FieldRepair.consumeItem` | `true` | Removes the item after use |
-| `FieldRepair.repairTime` | `15000` | Progress-bar duration, ms |
+| `FieldRepair.repairTime` | `15000` | Progress-bar duration, ms, for every repair kind |
 
 ### Presets
 
@@ -266,7 +277,7 @@ Every `Config.*` key lives in `config.lua`, grouped the same way the file is.
 | `Presets.maxPresetsPerJob` | `5` | Shared job-preset cap |
 | `Presets.allowJobPresets` | `true` | Lets a high-enough grade save a job-wide preset |
 | `Presets.minGradeForJobPresets` | `3` | Grade needed to save (or delete another player's) job preset |
-| `Presets.saveToDatabase` | `true` | Presets persist in `vehicle_presets` |
+| `Presets.saveToDatabase` | `true` | Unused. Presets always persist in `vehicle_presets` |
 | `Presets.maxPresetBytes` | *(not in `config.lua`)* | Optional — `server.lua` reads it and falls back to `16384` bytes when it's absent, so a preset's saved size is capped either way |
 
 ### Auto-apply livery (livery memory)
@@ -274,9 +285,9 @@ Every `Config.*` key lives in `config.lua`, grouped the same way the file is.
 | Key | Default | Meaning |
 |---|---|---|
 | `AutoApplyLivery.enabled` | `true` | Switches the feature off |
-| `AutoApplyLivery.applyOnSpawn` | `true` | Re-apply your last livery/extras when the model spawns |
-| `AutoApplyLivery.applyOnEnter` | `false` | Re-apply when you get in (alternative to the above) |
-| `AutoApplyLivery.rememberPerVehicle` | `true` | Memory is keyed per vehicle model |
+| `AutoApplyLivery.applyOnSpawn` | `true` | Re-apply your last livery/extras when you get in the driver seat. This or `applyOnEnter` must be on |
+| `AutoApplyLivery.applyOnEnter` | `false` | The same check as the above. There is no separate check at spawn |
+| `AutoApplyLivery.rememberPerVehicle` | `true` | Unused. Memory is always keyed per vehicle model |
 | `AutoApplyLivery.rememberExtras` | `true` | Extras are remembered along with the livery |
 | `AutoApplyLivery.notifyOnApply` | `true` | Shows a notification when memory is applied |
 
@@ -293,7 +304,7 @@ and files here.
 |---|---|---|
 | `InputValidation.maxNameLength` / `minNameLength` | `32` / `1` | Preset/livery name length bounds |
 | `InputValidation.allowedCharacters` | `^[%w%s%-_]+$` | Pattern a name must match |
-| `InputValidation.sanitizeNames` / `blockSpecialChars` | `true` / `true` | Sanitisation switches |
+| `InputValidation.sanitizeNames` / `blockSpecialChars` | `true` / `true` | `blockSpecialChars` switches the pattern check on. `sanitizeNames` is unused |
 
 ### Constants
 
@@ -316,7 +327,7 @@ the engine back to that much health at most, where 1000 is new.
 | `CrossDept` | `false` | `false`: an allowed job may only take **its own family's** department kit (police can't pull turnout gear from a fire engine); `true`: any allowed job can take any department's kit |
 | `DeptJobs` | one list per department (see `config.lua`) | Which job names may take that department's kit; a department left out is open to any allowed job |
 | `RequireUnlocked` | `true` | The vehicle must be unlocked to open its trunk |
-| `RequireItems` | `true` | Item-backed gear (`bproof`, `medbag`) must actually be in the trunk |
+| `RequireItems` | `true` | Item-backed gear (`bproof`, `medbag`) must actually be in the trunk. `medbag` is handed over as an item, so it must be in the trunk even with this off |
 | `NotifyDuration` | `5` | Notification duration, seconds |
 | `Duration` | `3500` | Progress-circle duration, ms |
 | `Sound` | `{ Enable = false, ... }` | Optional sound on pickup |
@@ -362,10 +373,11 @@ the engine back to that much health at most, where 1000 is new.
 
 ## Performance notes
 
-dps-fleet runs no `CreateThread` loops. The only thread in the whole
-resource is a one-shot startup task that reads `data/fleet_state.json` and
-`data/emergency.json`, ensures the database tables exist, and grants aces —
-then it ends. Everything else is event- or callback-driven: the panel opens
+dps-fleet runs no `CreateThread` loops. The only threads in the whole
+resource are two one-shot startup tasks on the server. One reads
+`data/fleet_state.json` and `data/emergency.json`. The other works out the
+Workshop jobs, grants aces, ensures the database tables exist and loads the
+custom liveries and siren assignments. Then they end. Everything else is event- or callback-driven: the panel opens
 on request, `ox_target` registers its options once when it starts (not
 polled), and model-native reads (top speed, handling) happen once per
 selection — debounced while you scroll — and the model is released right
@@ -384,7 +396,7 @@ Short version: your data is kept, your commands still work. Full steps in
   under the same names. One table is new: `fleet_siren_assignments`.
 - `/carmenu` and `/evm` still work, as aliases. `F7` is unchanged.
 - Remove `ensure dps-EVM` and `ensure dps-carmenu` from `server.cfg`, add
-  `ensure dps-fleet`. Bench (don't delete) the old resource folders.
+  `ensure dps_fleet`. Bench (don't delete) the old resource folders.
 
 ---
 
