@@ -1,7 +1,7 @@
 # Changelog
 
-All notable changes to dps-fleet — the merge of dps-carmenu (the vehicle
-browser) and dps-EVM (Emergency Vehicle Menu, the workshop) — are documented
+All notable changes to dps-fleet, the merge of dps-carmenu (the vehicle
+browser) and dps-EVM (Emergency Vehicle Menu, the workshop), are documented
 in this file.
 
 ## [3.0.0] - 2026-09-28 - **dps-fleet: the browser and the workshop on one panel**
@@ -19,13 +19,13 @@ one config, one ace, and one panel. Both resources are benched (not deleted).
   `ox_target` on any vehicle listed in `data/emergency.json`, gated by job and
   (unless `CrossDept = true`) by department.
 - **Sirens.** A new Workshop section assigns which tones LVC cycles through on
-  a model — every tone LVC has installed (46 on this server), ready-made
+  a model: every tone LVC has installed (46 on this server), ready-made
   presets (LEO/Whelen, Fire, EMS, RLS, PA, DX5, Sapphire, Smart Siren), or a
-  hand-built 2–8 tone list. dps-fleet owns the assignment (its own
+  hand-built 2 to 8 tone list. dps-fleet owns the assignment (its own
   `fleet_siren_assignments` table, export and event); LVC (GPL-3) owns the
-  sound — the only LVC-side change is a small, credited hook inside LVC's own
+  sound. The only LVC-side change is a small, credited hook inside LVC's own
   files that reads the assignment.
-- **Copy card gained a workshop line** — livery, extras, colours, wheels and
+- **Copy card gained a workshop line**: livery, extras, colours, wheels and
   tint, once a live vehicle is selected.
 - **Drop-in install.** `Config.AutoJobs` derives Workshop access from
   `qbx_core:GetJobs()` (every `leo`/`ems` job plus `Config.ExtraWorkshopJobs`);
@@ -33,7 +33,7 @@ one config, one ace, and one panel. Both resources are benched (not deleted).
   at start if either is missing it; `Config.TrunkGear.AutoVehicles` and
   `AutoJobs` derive the gear lists the same way. A new department needs no
   config edit on any of the four.
-- `Config.EnabledModifications.Presets` — the Presets section can now be
+- `Config.EnabledModifications.Presets`: the Presets section can now be
   switched off on its own.
 
 ### Changed
@@ -47,7 +47,7 @@ one config, one ace, and one panel. Both resources are benched (not deleted).
 - `legacy/` (the pre-merge EVM client/server/config copies used during the
   port) deleted from the branch at cut-over.
 - The standalone Vehiclegear installation (it was never `ensure`d in
-  `server.cfg` on this server) — its functionality now lives inside
+  `server.cfg` on this server). Its functionality now lives inside
   dps-fleet's trunk gear.
 
 ### Fixed
@@ -80,15 +80,15 @@ one config, one ace, and one panel. Both resources are benched (not deleted).
 - **Job tables now match the real server.** `Config.JobMappings` and
   `Config.FieldRepair.allowedJobs` carried names that don't exist on DPS
   (`sahp`, `saspr`, `statepolice`, `trooper`, `lspd`, `sheriff`, `fire`, `ems`)
-  and were missing four real agencies — SASP, FIB, DOC and DFW troopers/agents/
+  and were missing four real agencies: SASP, FIB, DOC and DFW troopers/agents/
   officers/wardens could not open the menu at all. Authorized jobs are now the
   six LEO agencies (`police`, `bcso`, `sasp`, `fib`, `doc`, `dfw`) plus `lsfd`
   and `ambulance`, matching `qbx_core/shared/jobs.lua`.
-- **On-foot ox_target flow works everywhere — submenus AND repairs.** Every
+- **On-foot ox_target flow works everywhere: submenus AND repairs.** Every
   submenu re-called `GetVehiclePedIsIn`, which is 0 when standing beside the
   vehicle, so Liveries/Colors/Extras/etc. all errored on foot. Submenus now use
   the menu's subject vehicle (`GetMenuVehicle()`), and all three repair flows
-  (Emergency/Full/Field) accept the targeted vehicle too — the exit-vehicle /
+  (Emergency/Full/Field) accept the targeted vehicle too. The exit-vehicle /
   warp-back-in choreography only runs when the player was actually inside.
   The ped-based lookup is kept only where it is correct (auto-apply on entry).
 - **Menu round-trips no longer strand the on-foot flow.** Submenu Back buttons
@@ -99,7 +99,7 @@ one config, one ace, and one panel. Both resources are benched (not deleted).
   `HasRequiredItem` now guards `GetResourceState('ox_inventory')` before using
   the export, matching the old fallback's behavior. (Caught in code review.)
 - **Repairs actually charge now.** `Config.RepairCosts` was enabled but the
-  client never called the payment path — every repair was silently free. The
+  client never called the payment path: every repair was silently free. The
   jg-scripts compat flag also short-circuited all charges for a jg-mechanic
   that is not installed on this server (now disabled). Emergency/Full repair
   charge through a new `vehiclemods:server:chargeRepair` ox_lib callback
@@ -108,7 +108,7 @@ one config, one ace, and one panel. Both resources are benched (not deleted).
 
 ### 🔄 Changed
 - **Command renamed: `/modveh` → `/evm`** (old command removed). Keybind entry
-  renamed accordingly; still unbound by default — ox_target on the vehicle is
+  renamed accordingly; still unbound by default: ox_target on the vehicle is
   the primary path.
 - Repair discount list rebuilt for the real DPS jobs; `lscustoms` (nonexistent)
   dropped from free-repair jobs.
@@ -117,7 +117,7 @@ one config, one ace, and one panel. Both resources are benched (not deleted).
 - Client `GetRepairCost`/`RequestRepairPayment` (never called; the latter leaked
   a net-event handler per call), the zone-defaults family
   (`GetCurrentZoneDefaults`/`GetPriorityExtras`/`ShouldShowNeon`/
-  `GetZoneSuggestedColors` — zones were removed 2026-08-22), the unused
+  `GetZoneSuggestedColors`; zones were removed 2026-08-22), the unused
   `DisplayHelpTextThisFrame`, the wrong-resource qbx branch in client framework
   init, and the unreachable qbox branch in server `HasRequiredItem`.
 - Server `vehiclemods:server:chargeRepair` net event + `repairPaymentResult`
@@ -151,7 +151,7 @@ one config, one ace, and one panel. Both resources are benched (not deleted).
 - "No X available" rows are proper disabled info rows (`circle-info`) instead
   of clickable no-ops.
 - Menus render in the DPS coastal-dusk house theme via the server's patched
-  ox_lib build — no per-script styling needed.
+  ox_lib build: no per-script styling needed.
 
 ### 🔒 Hardened
 - `loadPresets` now requires an authorized job and validates `vehicleModel`
@@ -167,28 +167,28 @@ modify any vehicle). Version reconciled: prior docs drifted (README/CHANGELOG
 2.0.1 vs manifest 2.2.0-DSRP) and are now aligned to the manifest at 2.3.0.
 
 ### 🔒 Security (critical)
-- **C1 — Qbox server init no longer throws.** Removed `exports['qb-core']:GetCoreObject()`
-  for the `qbox` branch (`server.lua` framework-init) — this build has no
+- **C1: Qbox server init no longer throws.** Removed `exports['qb-core']:GetCoreObject()`
+  for the `qbox` branch (`server.lua` framework-init): this build has no
   `GetCoreObject`. `frameworkObject` is left `nil`; all Qbox access now uses
   discrete `exports.qbx_core:GetPlayer(src)`.
-- **H1 — Server-side authorization added (core defect).** New authoritative
+- **H1: Server-side authorization added (core defect).** New authoritative
   helpers (`GetAuthJobName`/`IsPlayerAuthorized`/`IsPlayerInModZone`/
   `CanModifyVehicles`) and an ox_lib callback `vehiclemods:server:canAccessMenu`.
   The client menu-open handler (`client.lua` `openVehicleModMenu`) now gates on
-  this callback — the single choke point for `/modveh`, F7, the auto-open zone
+  this callback, the single choke point for `/modveh`, F7, the auto-open zone
   thread, and submenu re-opens. Server re-checks emergency job + real ped-coord
   zone distance. DSRP config flipped: `DisableZoneRestrictions=false`,
   `EnableJobRestrictions=true`, `EmergencyVehiclesOnly=true`, `Debug=false`.
-- **H2 — Unauthenticated net events secured.** `clearCustomLivery`,
+- **H2: Unauthenticated net events secured.** `clearCustomLivery`,
   `addCustomLivery`, `saveModifications`, `removeCustomLivery`,
   `requestVehicleConfig`, `requestCustomLiveries` now enforce
   job(+zone) auth and validate input. Client-supplied netIds are validated
   against a real, nearby vehicle (`ResolveCallerVehicle`) before any broadcast.
-- **H3 — `chargeRepair` recomputes cost server-side** from `Config.RepairCosts`
+- **H3: `chargeRepair` recomputes cost server-side** from `Config.RepairCosts`
   by repair type; the client-supplied cost is ignored.
-- **M1 — Dead custom-YFT apply path fixed.** `applyCustomLivery` is now a proper
+- **M1: Dead custom-YFT apply path fixed.** `applyCustomLivery` is now a proper
   `RegisterNetEvent` with auth + netId validation (was `AddEventHandler`-only).
-- **M4 — `Config.ValidateName` now enforced** on livery names before DB writes.
+- **M4: `Config.ValidateName` now enforced** on livery names before DB writes.
 
 ### 🔧 Fixes & cleanup
 - Qbox `GetPlayerIdentifier`/`GetPlayerJob`/`GetPlayerMoney`/`RemoveMoney` now

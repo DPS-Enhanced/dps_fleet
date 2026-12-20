@@ -16,20 +16,19 @@ What changed for Enhanced:
 - The panel is in the
   [DPS Look](https://github.com/DPS-Enhanced/dps-enhanced/blob/main/docs/design-language.md).
   Its fonts and icons ship inside the resource.
-- **Not yet seen in game on Enhanced.**
 
 **dps_fleet** is a Qbox-native FiveM resource that puts the vehicle browser and
 the vehicle workshop on one panel. Press **F7** (or type `/fleet`) to search
-every vehicle on the server — by group, department, kind, price, brand, or
-free text — see its photo where one exists, spawn it, replace the car you're
+every vehicle on the server (by group, department, kind, price, brand, or
+free text), see its photo where one exists, spawn it, replace the car you're
 in, or park it beside you. On the same panel, open the **Workshop** to change
 liveries, extras, performance, colours, wheels, tint, neon, doors, windows,
 seats, sirens, and to save presets or run a repair. Emergency vehicles also
 carry **trunk gear** (vests, helmets, turnout coats, medical bags) that the
 right department can pull out through `ox_target`.
 
-dps-fleet is the merge of two older DPS resources — **dps-carmenu** (the
-browser) and **dps-EVM** (the workshop, formerly Emergency Vehicle Menu) —
+dps_fleet is the merge of two older DPS resources, **dps-carmenu** (the
+browser) and **dps-EVM** (the workshop, formerly Emergency Vehicle Menu),
 into one resource, one config, and one ace. If you ran either of those before,
 see [Upgrading from dps-EVM / dps-carmenu](#upgrading-from-dps-evm--dps-carmenu).
 
@@ -41,12 +40,12 @@ A picture of the panel taken in game is still to come.
 
 ### Browse
 
-- **Search tokens** — type plain words, or narrow with `key:value` tokens:
+- **Search tokens**: type plain words, or narrow with `key:value` tokens:
   `cat:sports`, `type:suv`, `brand:vapid`, `pack:race`, `price:>50000`,
   `speed:<200`, `sort:price-desc`. Words like `cops`, `swat`, `ambulance`,
   `bikes`, `heli` are recognised shortcuts for a department, a kind or a group.
   There is no `dept:` token: use the department's word.
-- **Groups, departments and kinds** — the fleet is organised the way people
+- **Groups, departments and kinds**: the fleet is organised the way people
   think about it: top groups (Street, Bikes, Racing, Emergency, Work, Air,
   Sea, Other) → categories within a group. Fleet knows both the DPS categories
   and the stock Qbox ones that `vehicles.lua` still uses (motorcycles go to Bikes;
@@ -58,21 +57,21 @@ A picture of the panel taken in game is still to come.
   by **kind** (Cruiser, Unmarked, SUV / truck, Fire engine, Ladder truck,
   Ambulance, Helicopter, …). LSPD SWAT (`police_swat`) has its own row inside
   the Los Santos Police Department department.
-- **Photos** — when [jg-vehiclestudio](#requirements) is installed, Browse
+- **Photos**: when [jg-vehiclestudio](#requirements) is installed, Browse
   shows its default vehicle photo for every model it has one for. Without it,
   Browse looks in the panel's own folder. See [Vehicle photos](#vehicle-photos).
-- **Spawn / Replace / Beside** — spawn a car fresh, replace the one you're
+- **Spawn / Replace / Beside**: spawn a car fresh, replace the one you're
   sitting in (removes it first), or spawn one beside you without touching
   what you're in.
-- **Copy card** — copies a plain-text "DPS VEHICLE CARD" (model, name,
-  category, price, class, handling summary, and — once you've sat in or
-  spawned the car — its current workshop state) for pasting into a ticket or
+- **Copy card**: copies a plain-text "DPS VEHICLE CARD" (model, name,
+  category, price, class, handling summary, and, once you've sat in or
+  spawned the car, its current workshop state) for pasting into a ticket or
   an LLM.
 - **Copy handling** copies the vehicle's handling numbers as text. They exist
   once the car has been spawned or sat in.
 - **Remove mine** removes the vehicle you are in, or the last one you spawned
   from the panel, if it is within 30 m.
-- **Favorites and recent** — the last 15 vehicles you spawned, and anything
+- **Favorites and recent**: the last 15 vehicles you spawned, and anything
   you've starred, lead an empty search.
 
 ### Workshop
@@ -98,29 +97,29 @@ adds to any vehicle. Sections (each can be switched off independently, see
 | Sirens | Assign which tones LVC cycles through on this model |
 | Repair | Emergency, full, or field repair, with pricing |
 
-- **Presets** — save up to `Config.Presets.maxPresetsPerPlayer` personal
+- **Presets**: save up to `Config.Presets.maxPresetsPerPlayer` personal
   presets, or (grade `minGradeForJobPresets`+) a shared job preset, up to
   `maxPresetsPerJob` per job.
-- **Livery memory** — with `Config.AutoApplyLivery` on, the livery/extras you
+- **Livery memory**: with `Config.AutoApplyLivery` on, the livery/extras you
   last set on a model are re-applied automatically the next time you get in
   the driver seat of one, no menu trip needed. This works for the vehicles in
   `data/emergency.json`.
-- **Sirens** — every tone LVC has installed (46 as of this release), grouped
+- **Sirens**: every tone LVC has installed (46 as of this release), grouped
   into ready-made sets (LEO/Whelen, Fire, EMS, RLS, PA, DX5, Sapphire, Smart
-  Siren) or built by hand, 2–8 tones with slot 1 always the airhorn. dps-fleet
+  Siren) or built by hand, 2 to 8 tones with slot 1 always the airhorn. dps_fleet
   owns the assignment; LVC (GPL-3, unmodified except for a small credited
   read-hook) owns the sound. See [Credits](#credits). Other scripts read the
   assignments through the `GetSirenAssignments` export, on the server and on
   the client.
-- **Repairs** — Emergency (quick), Full (station-grade), and Field (needs a
+- **Repairs**: Emergency (quick), Full (station-grade), and Field (needs a
   repair item, has a cooldown) repair, each priced from `Config.RepairCosts`
   with a job discount or a free pass for mechanics.
 
 ### Trunk gear
 
 Emergency vehicles listed in `data/emergency.json` can carry gear in their
-trunk — a bulletproof vest, heavy vest, reflective vest, helmet, turnout coat,
-fire helmet, or a medical bag — offered through `ox_target` to whichever job
+trunk (a bulletproof vest, heavy vest, reflective vest, helmet, turnout coat,
+fire helmet, or a medical bag), offered through `ox_target` to whichever job
 is allowed to take that department's kit. See
 [Config reference → Trunk gear](#trunk-gear) and
 [Data files](#data-files).
@@ -197,7 +196,7 @@ vehicle on the server, add-on cars included.
    ```
 3. Grant the Browse ace. With `Config.AutoAces = true` (the default) the
    server grants it itself at start to `group.admin` and `group.tester` if
-   they don't already have it — you'll see one `dps.fleet ace: …` line in the
+   they don't already have it. You'll see one `dps.fleet ace: …` line in the
    boot log confirming it. If the server will not let a resource run `add_ace`,
    that line says `=REFUSED` and a warning follows: add the lines below
    yourself. To grant it to another group, or to be explicit,
@@ -206,17 +205,17 @@ vehicle on the server, add-on cars included.
    add_ace group.admin dps.fleet allow
    add_ace group.tester dps.fleet allow
    ```
-4. Nothing else. On first boot, dps-fleet creates its own five database
+4. Nothing else. On first boot, dps_fleet creates its own five database
    tables if they don't exist (`custom_liveries`, `vehicle_mods`,
-   `vehicle_presets`, `player_livery_memory`, `fleet_siren_assignments`) — no
+   `vehicle_presets`, `player_livery_memory`, `fleet_siren_assignments`): no
    SQL file to import. `Config.AutoJobs = true` derives who may use the
    Workshop straight from your job list (see
-   [Permissions](#permissions)) — no job list to edit either.
+   [Permissions](#permissions)): no job list to edit either.
 5. *(Optional)* If you run a registry tool that produces a
    `vehicles_found.json` fleet listing, copy or symlink it to
    `data/fleet_state.json` (DPS does this automatically at server start via
    `registry-refresh.sh`) so Browse shows real pack, price and photo data
-   instead of treating every model as vanilla. This file is git-ignored —
+   instead of treating every model as vanilla. This file is git-ignored:
    it's expected to be missing on a fresh checkout; Browse still works
    without it.
 
@@ -231,7 +230,7 @@ Every `Config.*` key lives in `config.lua`, grouped the same way the file is.
 | Key | Default | Meaning |
 |---|---|---|
 | `EnableJobRestrictions` | `true` | `false` opens the Workshop to everyone, no job check |
-| `AutoJobs` | `true` | Derive the Workshop job set at start from `qbx_core:GetJobs()` — every job of type `leo` or `ems`, plus `ExtraWorkshopJobs` |
+| `AutoJobs` | `true` | Derive the Workshop job set at start from `qbx_core:GetJobs()`: every job of type `leo` or `ems`, plus `ExtraWorkshopJobs` |
 | `ExtraWorkshopJobs` | `{ 'mechanic' }` | Extra job names added to the auto-derived set (jobs that aren't typed `leo`/`ems` but should still get the Workshop) |
 | `AutoAces` | `true` | Grant the `dps.fleet` ace to `group.admin` and `group.tester` at start if either is missing it |
 | `JobMappings` | `{ police = {...}, fire = {...}, ambulance = {...}, mechanic = {...} }` | **Only read when `AutoJobs = false`.** Manual group → job-names map; group keys, not job names |
@@ -240,7 +239,7 @@ Every `Config.*` key lives in `config.lua`, grouped the same way the file is.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `EnabledModifications.*` | all `true` except `Neon` | 10 flags gate the Workshop's 14 sections (`Liveries`, `CustomLiveries`, `Performance`, `Appearance` covers Colours/Wheels/Window tint, `Neon`, `Extras`, `Doors` covers Doors/Windows/Seats, `Repair`, `Sirens`, `Presets`) — `false` removes that section (or that whole trio, for `Appearance`/`Doors`) from the menu |
+| `EnabledModifications.*` | all `true` except `Neon` | 10 flags gate the Workshop's 14 sections (`Liveries`, `CustomLiveries`, `Performance`, `Appearance` covers Colours/Wheels/Window tint, `Neon`, `Extras`, `Doors` covers Doors/Windows/Seats, `Repair`, `Sirens`, `Presets`). `false` removes that section (or that whole trio, for `Appearance`/`Doors`) from the menu |
 | `UndercoverNeon.enabled` | `false` | `true` lets neon show on specific vehicles even while `EnabledModifications.Neon` is off |
 | `UndercoverNeon.allowedVehicles` | `{}` | Spawn codes allowed neon under the rule above |
 
@@ -250,7 +249,7 @@ Every `Config.*` key lives in `config.lua`, grouped the same way the file is.
 |---|---|---|
 | `RepairCosts.enabled` | `true` | `false` makes every repair free |
 | `RepairCosts.chargeFrom` | `'bank'` | `'bank'` and `'both'` try the bank first, then cash. `'cash'` is cash only |
-| `RepairCosts.currency` | `'money'` | Unused/reserved — `chargeFrom` is what the code actually reads |
+| `RepairCosts.currency` | `'money'` | Unused/reserved: `chargeFrom` is what the code actually reads |
 | `RepairCosts.fullRepairCost` / `emergencyRepairCost` / `fieldRepairCost` | `500` / `200` / `350` | Base price per repair kind, charged server-side (client-supplied cost is never trusted) |
 | `RepairCosts.freeForJobs` | `{ 'mechanic' }` | Jobs that repair for free |
 | `RepairCosts.discountJobs` | every LEO/fire/medical job at `0.25` | Per-job discount list |
@@ -261,7 +260,7 @@ Every `Config.*` key lives in `config.lua`, grouped the same way the file is.
 |---|---|---|
 | `FieldRepair.enabled` | `true` | Switches the whole feature off |
 | `FieldRepair.requireItem` / `itemName` / `alternativeItems` | `true` / `'repairkit'` / `{repairkit, toolkit, mechanickit, advanced_repairkit}` | The `ox_inventory` item needed; any name in the alternatives list also works |
-| `FieldRepair.allowedJobs` | every LEO/fire/medical job | Jobs that may field-repair (mechanics aren't listed — they reach repair through the Workshop, which their job set already opens) |
+| `FieldRepair.allowedJobs` | every LEO/fire/medical job | Jobs that may field-repair (mechanics aren't listed: they reach repair through the Workshop, which their job set already opens) |
 | `FieldRepair.minGrade` | `0` | Minimum job grade required (`0` = any grade) |
 | `FieldRepair.maxEngineRepair` | `350.0` | Unused. The cap the code reads is `Constants.ENGINE_MAX_FIELD_REPAIR` |
 | `FieldRepair.cooldown` | `300000` (5 min) | Per-player cooldown between field repairs |
@@ -278,7 +277,7 @@ Every `Config.*` key lives in `config.lua`, grouped the same way the file is.
 | `Presets.allowJobPresets` | `true` | Lets a high-enough grade save a job-wide preset |
 | `Presets.minGradeForJobPresets` | `3` | Grade needed to save (or delete another player's) job preset |
 | `Presets.saveToDatabase` | `true` | Unused. Presets always persist in `vehicle_presets` |
-| `Presets.maxPresetBytes` | *(not in `config.lua`)* | Optional — `server.lua` reads it and falls back to `16384` bytes when it's absent, so a preset's saved size is capped either way |
+| `Presets.maxPresetBytes` | *(not in `config.lua`)* | Optional: `server.lua` reads it and falls back to `16384` bytes when it's absent, so a preset's saved size is capped either way |
 
 ### Auto-apply livery (livery memory)
 
@@ -293,8 +292,8 @@ Every `Config.*` key lives in `config.lua`, grouped the same way the file is.
 
 ### Custom liveries
 
-`Config.CustomLiveries` — keys are **vehicle spawn codes**, not job names
-(e.g. `police`, `ambulance` — the vanilla models). Each entry is a list of
+`Config.CustomLiveries`: keys are **vehicle spawn codes**, not job names
+(e.g. `police`, `ambulance`, the vanilla models). Each entry is a list of
 `{ name, file }` custom YFT liveries for that model. Add your own vehicles
 and files here.
 
@@ -313,15 +312,15 @@ the engine back to that much health at most, where 1000 is new.
 
 ### Trunk gear
 
-`Config.TrunkGear` — "make it as auto as possible" applies here too:
+`Config.TrunkGear`: "make it as auto as possible" applies here too:
 
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | One switch for the whole feature |
-| `AutoVehicles` | `true` | Every model in `data/emergency.json` carries its department's kit automatically — a new emergency pack needs no edit here |
+| `AutoVehicles` | `true` | Every model in `data/emergency.json` carries its department's kit automatically: a new emergency pack needs no edit here |
 | `allowedVehicles` | `{}` | Per-model override, read whether `AutoVehicles` is on or off; with it off, this list is the *only* source |
 | `DeptGear` | police/bcso/sasp/fib/doc/dfw/uscg → vest+helmet kit; `police_swat` → heavy kit; `lsfd` → turnout kit; `sams`/`lsmc` → medbag kit | Department → kit, keyed by the `dept` values in `data/emergency.json` |
-| `DefaultGear` | `{ 'refvest' }` | Kit for a model that's in `data/emergency.json` but whose department isn't in `DeptGear` (`none`/`unsorted` rows — coroner vans, tow trucks) |
+| `DefaultGear` | `{ 'refvest' }` | Kit for a model that's in `data/emergency.json` but whose department isn't in `DeptGear` (`none`/`unsorted` rows: coroner vans, tow trucks) |
 | `AutoJobs` | `true` | Re-uses the Workshop job set (LEO + EMS types + `Config.ExtraWorkshopJobs`) so a new department needs no edit |
 | `Authorizedjobs` | `{ police, bcso, sasp, fib, doc, dfw, uscg }` | **Only read when `AutoJobs = false`** |
 | `CrossDept` | `false` | `false`: an allowed job may only take **its own family's** department kit (police can't pull turnout gear from a fire engine); `true`: any allowed job can take any department's kit |
@@ -331,9 +330,9 @@ the engine back to that much health at most, where 1000 is new.
 | `NotifyDuration` | `5` | Notification duration, seconds |
 | `Duration` | `3500` | Progress-circle duration, ms |
 | `Sound` | `{ Enable = false, ... }` | Optional sound on pickup |
-| `Gear` / `GearOrder` | 7 pieces (`bproof`, `heavy`, `refvest`, `helmet`, `turnout`, `firehelmet`, `medbag`) | The gear catalogue and its menu order — set a piece to `false` to switch it off entirely |
+| `Gear` / `GearOrder` | 7 pieces (`bproof`, `heavy`, `refvest`, `helmet`, `turnout`, `firehelmet`, `medbag`) | The gear catalogue and its menu order. Set a piece to `false` to switch it off entirely |
 | `Slots` / `SlotOrder` | vest / torso / head | The "put it back" options, one per body slot |
-| `Translation` | — | User-facing strings |
+| `Translation` | see `config.lua` | User-facing strings |
 
 ---
 
@@ -359,28 +358,47 @@ the engine back to that much health at most, where 1000 is new.
 | `ox_target` → **Workshop** | Workshop, on that vehicle |
 | `ox_target` → trunk-gear options | Take or stow a piece of gear, on an emergency vehicle that carries it |
 
+Keys inside the panel, in Browse. The letter keys work when the list has the focus, not the
+search box. In the search box a letter is search text.
+
+| Key | What it does |
+|---|---|
+| `Up` / `Down` | Move through the list |
+| `Enter` | Spawn the picked vehicle |
+| `Shift+Enter` | Spawn it beside you |
+| `C` | Copy card |
+| `H` | Copy handling |
+| `F` | Add to favorites, or take out of them |
+| `W` | Switch the panel to Workshop |
+| `X` | Remove mine |
+| `Esc` | Clears the search first. With an empty search it closes the panel |
+| `F7` | Close the panel |
+
+In Workshop: `Up` / `Down` move, `Enter` switches or chooses, `Left` / `Right` change a level,
+and `Esc` shuts an open list of choices first, then closes the panel.
+
 ---
 
 ## Data files
 
-- **`data/emergency.json`** *(committed)* — `{ "modelname": { "dept": "policename", "kind": "Cruiser" } }` for every emergency vehicle model (lowercase spawn name as the key). `dept` must already exist in `qbx_core/shared/jobs.lua` (or be `police_swat` for the tactical fleet, or `none`/`unsorted` for a vehicle with no department yet). `kind` is a display bucket (`Cruiser`, `Unmarked`, `SUV / truck`, `Motorcycle`, `Tactical`, `Command`, `Fire engine`, `Ladder truck`, `Brush truck`, `Rescue`, `Ambulance`, `Van`, `Helicopter`, `Boat`). This file drives three things: Browse's Emergency department/kind grouping, `Config.TrunkGear`'s `AutoVehicles` resolution, and the trunk-gear index.
+- **`data/emergency.json`** *(committed)*: `{ "modelname": { "dept": "policename", "kind": "Cruiser" } }` for every emergency vehicle model (lowercase spawn name as the key). `dept` must already exist in `qbx_core/shared/jobs.lua` (or be `police_swat` for the tactical fleet, or `none`/`unsorted` for a vehicle with no department yet). `kind` is a display bucket (`Cruiser`, `Unmarked`, `SUV / truck`, `Motorcycle`, `Tactical`, `Command`, `Fire engine`, `Ladder truck`, `Brush truck`, `Rescue`, `Ambulance`, `Van`, `Helicopter`, `Boat`). This file drives three things: Browse's Emergency department/kind grouping, `Config.TrunkGear`'s `AutoVehicles` resolution, and the trunk-gear index.
 
-  **To add a department:** add each of its models to `data/emergency.json` with the real job name as `dept`; add friendly labels for it to `Groups.DEPT_ORDER`/`DEPT_NAME`/`DEPT_CODE` in `shared/groups.lua` (cosmetic — Browse falls back to the raw key if you skip this); and, if it should hand out trunk gear, add its kit to `Config.TrunkGear.DeptGear` (and, if `CrossDept = false`, to `DeptJobs`) in `config.lua`.
+  **To add a department:** add each of its models to `data/emergency.json` with the real job name as `dept`; add friendly labels for it to `Groups.DEPT_ORDER`/`DEPT_NAME`/`DEPT_CODE` in `shared/groups.lua` (cosmetic: Browse falls back to the raw key if you skip this); and, if it should hand out trunk gear, add its kit to `Config.TrunkGear.DeptGear` (and, if `CrossDept = false`, to `DeptJobs`) in `config.lua`.
 
-- **`data/fleet_state.json`** *(git-ignored, not shipped)* — a copy of the fleet registry tool's `vehicles_found.json` output, dropped in by `registry-refresh.sh` at server start on this server. Optional: without it, every vehicle in Browse shows as vanilla (no pack, price, or photo metadata) instead of erroring.
+- **`data/fleet_state.json`** *(git-ignored, not shipped)*: a copy of the fleet registry tool's `vehicles_found.json` output, dropped in by `registry-refresh.sh` at server start on this server. Optional: without it, every vehicle in Browse shows as vanilla (no pack, price, or photo metadata) instead of erroring.
 
 ---
 
 ## Performance notes
 
-dps-fleet runs no `CreateThread` loops. The only threads in the whole
+dps_fleet runs no `CreateThread` loops. The only threads in the whole
 resource are two one-shot startup tasks on the server. One reads
 `data/fleet_state.json` and `data/emergency.json`. The other works out the
 Workshop jobs, grants aces, ensures the database tables exist and loads the
 custom liveries and siren assignments. Then they end. Everything else is event- or callback-driven: the panel opens
 on request, `ox_target` registers its options once when it starts (not
 polled), and model-native reads (top speed, handling) happen once per
-selection — debounced while you scroll — and the model is released right
+selection (debounced while you scroll), and the model is released right
 after. Photo URLs from `jg-vehiclestudio` are fetched once per server run and
 cached. Measured with the panel closed: 0.00 ms; open: ≤ 0.10 ms (`resmon`).
 
@@ -392,7 +410,7 @@ Short version: your data is kept, your commands still work. Full steps in
 [docs/UPGRADING.md](docs/UPGRADING.md).
 
 - Database tables `custom_liveries`, `vehicle_mods`, `vehicle_presets`, and
-  `player_livery_memory` are unchanged — dps-fleet reads and writes them
+  `player_livery_memory` are unchanged: dps_fleet reads and writes them
   under the same names. One table is new: `fleet_siren_assignments`.
 - `/carmenu` and `/evm` still work, as aliases. `F7` is unchanged.
 - Remove `ensure dps-EVM` and `ensure dps-carmenu` from `server.cfg`, add
@@ -403,23 +421,23 @@ Short version: your data is kept, your commands still work. Full steps in
 ## Credits
 
 - **Original EVM** (Emergency Vehicle Menu / dps-EVM) and **original
-  dps-carmenu** — both by DaemonAlex. dps-fleet is their merge.
+  dps-carmenu**, both by DaemonAlex. dps_fleet is their merge.
 - **Luxart Vehicle Control (LVC)**, by **Lt.Caine** and
-  **TrevorBarns** — GPL-3. dps-fleet copies no LVC code: the Sirens section
-  and its `fleet_siren_assignments` table are entirely dps-fleet's own; the
+  **TrevorBarns** (GPL-3). dps_fleet copies no LVC code: the Sirens section
+  and its `fleet_siren_assignments` table are entirely dps_fleet's own; the
   only LVC-side change is a small, credited hook inside LVC's own files that
-  lets it read the tone list dps-fleet assigns. LVC's license stays with LVC.
-- **Vehiclegear**, originally by **Lapertaja** (CC BY-NC-SA 4.0) — the
+  lets it read the tone list dps_fleet assigns. LVC's license stays with LVC.
+- **Vehiclegear**, originally by **Lapertaja** (CC BY-NC-SA 4.0): the
   trunk-gear feature is DaemonAlex's fork of Vehiclegear, folded into
-  dps-fleet. The original license text is kept at
+  dps_fleet. The original license text is kept at
   [docs/licenses/vehiclegear.txt](docs/licenses/vehiclegear.txt) for
   attribution.
-- **JG Vehicle Studio** — the source of Browse's vehicle photos, when
+- **JG Vehicle Studio**: the source of Browse's vehicle photos, when
   installed.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Third-party pieces keep their own license; see
+MIT. See [LICENSE](LICENSE). Third-party pieces keep their own license; see
 Credits above.
 
 ## Recent changes
