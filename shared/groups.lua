@@ -57,11 +57,11 @@ Groups.DEPT_NAME = {
     police = 'Los Santos Police Department', police_swat = 'LSPD SWAT', bcso = "Blaine County Sheriff's Office", sasp = 'San Andreas Highway Patrol',
     fib = 'Federal Investigation Bureau', doc = 'Department of Corrections', dfw = 'Fish & Wildlife', uscg = 'Coast Guard',
     rpd = 'Roxwood Police Department', rcso = "Roxwood County Sheriff's Office", lsfd = 'Los Santos Fire Department', rfd = 'Roxwood Fire Department',
-    sams = 'San Andreas Medical Services', omc = 'Los Santos Medical Center', rmc = 'Roxwood Medical Center', unsorted = 'Unsorted', none = 'No department yet',
+    sams = 'San Andreas Medical Services', lsmc = 'Los Santos Medical Center', omc = 'Los Santos Medical Center', rmc = 'Roxwood Medical Center', unsorted = 'Unsorted', none = 'No department yet',
 }
 Groups.DEPT_CODE = {
     police = 'LSPD', police_swat = 'SWAT', bcso = 'BCSO', sasp = 'SAHP', fib = 'FIB', doc = 'DOC', dfw = 'DFW', uscg = 'USCG', rpd = 'RPD', rcso = 'RCSO',
-    lsfd = 'LSFD', rfd = 'RFD', sams = 'SAMS', omc = 'OMC', rmc = 'RMC', unsorted = '?', none = '-',
+    lsfd = 'LSFD', rfd = 'RFD', sams = 'SAMS', lsmc = 'LSMC', omc = 'OMC', rmc = 'RMC', unsorted = '?', none = '-',
 }
 Groups.KIND_ORDER = { 'Cruiser', 'Unmarked', 'SUV / truck', 'Motorcycle', 'Tactical', 'Command', 'Fire engine', 'Ladder truck', 'Brush truck', 'Rescue', 'Ambulance', 'Van', 'Helicopter', 'Boat' }
 Groups.KIND_PLURAL = {
