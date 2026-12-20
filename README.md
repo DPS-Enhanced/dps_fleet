@@ -442,6 +442,7 @@ Credits above.
 
 ## Recent changes
 
+- **20 December 2026, v3.2.1.** Fix: the hospital department `lsmc` had no name and no short code, so it showed as its raw key. It is now "Los Santos Medical Center", LSMC, the same label the job has in `dps_jobs`.
 - **5 December 2026, v3.2.0.** Browse shows every car again. `vehicles.lua` uses the stock Qbox categories (motorcycles, sedans, super, planes and more), which fleet did not know, so about 476 cars sat in no group and could only be found by typing. Fleet now puts each stock category in its group, and any category it still does not know shows in Other under its own name. Not yet seen in game.
 - **3 December 2026, v3.1.0.** The panel is in the DPS Look and scales with the screen. Its fonts and icons ship inside the resource, so nothing loads from the internet. Settings that nothing read were removed from `config.lua`: `EnableGradeRestrictions`, `DisableZoneRestrictions`, `ManualJobSystem`, `JobDefaults` and all but one of `Constants`. If your own `config.lua` still has them, they do no harm. Five guides written for the older Emergency Vehicle Menu were removed.
 - **2 December 2026, v3.1.0.** The DPS Enhanced edition. Renamed to `dps_fleet`. Keys through `dps_core`. Photos from the panel's own folder, with no paid script needed. Not yet seen in game on Enhanced, and the panel is not yet redrawn to the DPS Look.
